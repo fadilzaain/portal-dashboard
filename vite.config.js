@@ -11,6 +11,8 @@ export default defineConfig({
                 'resources/css/layout/app-shell.css',
                 'resources/css/layout/cards.css',
                 'resources/js/layout/cards-fx.js',
+                'resources/css/layout/pembaruan.css',
+                'resources/js/layout/pembaruan.js',
                 'resources/css/portal/dashboard.css',
                 'resources/js/portal/dashboard.js',
                 'resources/css/portal/pelayananpasien.css',

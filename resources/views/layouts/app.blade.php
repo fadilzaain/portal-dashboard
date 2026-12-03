@@ -19,7 +19,7 @@
         })();
     </script>
 
-       @vite(['resources/css/layout/app-shell.css', 'resources/css/layout/cards.css', 'resources/js/layout/cards-fx.js'])
+       @vite(['resources/css/layout/app-shell.css', 'resources/css/layout/cards.css', 'resources/js/layout/cards-fx.js', 'resources/css/layout/pembaruan.css', 'resources/js/layout/pembaruan.js'])
     @stack('styles')
 </head>
 <body>
@@ -51,6 +51,7 @@
             ],
             'Akun' => [
                 ['rute' => 'pengguna',               'cocok' => 'pengguna*',                'nama' => 'Kelola Pengguna',  'ikon' => 'user',            'luar' => false, 'admin' => true],
+                ['rute' => 'pembaruan',              'cocok' => 'pembaruan',                'nama' => 'Kelola Pembaruan', 'ikon' => 'bell',            'luar' => false, 'admin' => true],
                 ['rute' => 'akun.password',          'cocok' => 'akun.password*',           'nama' => 'Ganti Password',   'ikon' => 'lock',            'luar' => false],
             ],
         ];
@@ -74,7 +75,8 @@
 
     {{-- Hover-zone: strip tipis nempel di tepi kiri layar (gagang kecilnya digambar lewat CSS) --}}
     <div id="sidebar-hover-zone" aria-hidden="true"></div>
-
+        {{-- Lonceng "Yang baru": pengumuman ditulis admin di halaman Kelola Pembaruan --}}
+    <x-pembaruan />
     {{-- Sidebar --}}
     <aside id="sidebar" aria-label="Menu samping">
 

@@ -1,5 +1,5 @@
 /* ============================================================
-   Rombakan dashi v2 - KARTU BERSAMA — "pc" = Portal Card
+   Rombak dashi v2 - KARTU BERSAMA - "pc" = Portal Card
    Satu-satunya sumber gaya kartu untuk SEMUA halaman portal.
    Acuan desain: Dashboard IKU. Warna 100% dari token tema
    (app-shell.css), jadi otomatis ikut mode terang/gelap.
@@ -11,7 +11,7 @@
    4. Progress bar     (.pc-bar)
    5. Badge status     (.pc-badge)
    6. State kosong/error (.pc-state)
-   7. Grid bantu       (.pc-kpi-grid, .pc-grid-2)
+   7. Grid bantu       (.pc-kpi-grid [--3|--5], .pc-grid-2)
    8. Tile statistik kecil (.pc-stat)
    9. Lapisan animasi  (spotlight, reveal, kilau bar) — dipicu
       oleh resources/js/layout/cards-fx.js
@@ -76,7 +76,17 @@
 .pc-kpi--warning { --k: var(--warning); --k-dim: var(--warning-dim); }
 .pc-kpi--violet  { --k: var(--violet);  --k-dim: var(--violet-dim); }
 .pc-kpi--rose    { --k: var(--rose);    --k-dim: var(--rose-dim); }
+.pc-kpi--gold    { --k: var(--gold);    --k-dim: var(--gold-dim); }
+.pc-kpi--champagne { --k: var(--champagne); --k-dim: var(--champagne-dim); }
 .pc-kpi--muted   { --k: var(--text-low); --k-dim: var(--wash-2); }
+
+/* Ukuran kompak (size="sm"): untuk deretan banyak kartu, mis. 10 kartu SDM */
+.pc-kpi--sm { gap: 10px; padding: 13px 14px 12px; }
+.pc-kpi--sm .pc-kpi-icon  { flex-basis: 32px; width: 32px; height: 32px; border-radius: 9px; }
+.pc-kpi--sm .pc-kpi-label { font-size: .62rem; }
+.pc-kpi--sm .pc-kpi-value { margin: 2px 0 1px; font-size: 1.4rem; }
+.pc-kpi--sm .pc-kpi-sub   { font-size: .68rem; }
+.pc-kpi--sm .pc-bar--kartu { margin-top: 8px; height: 5px; }
 
 .pc-kpi-icon {
     flex: 0 0 38px;
@@ -205,6 +215,7 @@
     margin-bottom: var(--pc-space);
 }
 .pc-kpi-grid--3 { grid-template-columns: repeat(3, 1fr); }
+.pc-kpi-grid--5 { grid-template-columns: repeat(5, 1fr); }
 
 .pc-grid-2 {
     display: grid;
@@ -218,11 +229,15 @@
     .pc-kpi-grid { grid-template-columns: repeat(2, 1fr); }
     .pc-kpi-grid--3 { grid-template-columns: repeat(3, 1fr); }
 }
+@media (max-width: 1200px) {
+    .pc-kpi-grid.pc-kpi-grid--5 { grid-template-columns: repeat(3, 1fr); }
+}
 @media (max-width: 980px) {
     .pc-grid-2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
     .pc-kpi-grid, .pc-kpi-grid--3 { grid-template-columns: 1fr; gap: 10px; }
+    .pc-kpi-grid.pc-kpi-grid--5 { grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .pc-kpi-value { font-size: 1.6rem; }
 }
 

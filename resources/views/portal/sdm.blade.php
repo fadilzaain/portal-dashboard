@@ -5,8 +5,6 @@
 @section('page_subtitle', 'Monitoring Pegawai')
 
 @push('styles')
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 @vite(['resources/css/portal/portal-navbar.css'])
 @vite(['resources/css/portal/sdm.css'])
 @endpush
@@ -25,195 +23,114 @@
         </div>
     </x-portal.navbar>
 
-    {{-- STAT CARDS --}}
+    {{-- ═══ STAT CARDS (komponen bersama <x-portal.kpi-card size="sm">) ═══ --}}
     @php
+        // [label, nilai, persen dari total, warna kartu, nama icon di <x-icon>]
         $statCards = [
-            [
-                'label' => 'Total Pegawai', 'value' => $totalPegawai, 'sublabel' => '100% dari keseluruhan', 'pct' => 100,
-                'color' => 'blue', 'stroke' => '#38bdf8',
-                'icon'  => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-            ],
-            [
-                'label' => 'PNS', 'value' => $totalPns, 'sublabel' => $pctPns . '% dari total', 'pct' => $pctPns,
-                'color' => 'teal', 'stroke' => '#2dd4bf',
-                'icon'  => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-            ],
-            [
-                'label' => 'P3K', 'value' => $totalP3k, 'sublabel' => $pctP3k . '% dari total', 'pct' => $pctP3k,
-                'color' => 'indigo', 'stroke' => '#a78bfa',
-                'icon'  => '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
-            ],
-            [
-                'label' => 'P3K Paruh Waktu', 'value' => $totalP3kParuhWaktu, 'sublabel' => $pctP3kParuh . '% dari total', 'pct' => $pctP3kParuh,
-                'color' => 'sky', 'stroke' => '#38bdf8',
-                'icon'  => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
-            ],
-            [
-                'label' => 'CPNS', 'value' => $totalCpns, 'sublabel' => $pctCpns . '% dari total', 'pct' => $pctCpns,
-                'color' => 'amber', 'stroke' => '#f59e0b',
-                'icon'  => '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
-            ],
-            [
-                'label' => 'Kontrak', 'value' => $totalKontrak, 'sublabel' => $pctKontrak . '% dari total', 'pct' => $pctKontrak,
-                'color' => 'orange', 'stroke' => '#fb923c',
-                'icon'  => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
-            ],
-            [
-                'label' => 'Tetap', 'value' => $totalTetap, 'sublabel' => $pctTetap . '% dari total', 'pct' => $pctTetap,
-                'color' => 'emerald', 'stroke' => '#34d399',
-                'icon'  => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-            ],
-            [
-                'label' => 'Orientasi', 'value' => $totalOrientasi, 'sublabel' => $pctOrientasi . '% dari total', 'pct' => $pctOrientasi,
-                'color' => 'purple', 'stroke' => '#a78bfa',
-                'icon'  => '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
-            ],
-            [
-                'label' => 'Medis', 'value' => $totalMedis, 'sublabel' => $pctMedis . '% dari total', 'pct' => $pctMedis,
-                'color' => 'rose', 'stroke' => '#fb7185',
-                'icon'  => '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
-            ],
-            [
-                'label' => 'Non Medis', 'value' => $totalNonMedis, 'sublabel' => $pctNonMedis . '% dari total', 'pct' => $pctNonMedis,
-                'color' => 'cyan', 'stroke' => '#22d3ee',
-                'icon'  => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/>',
-            ],
+            ['Total Pegawai',    $totalPegawai,        100,         'sky',       'users'],
+            ['PNS',              $totalPns,            $pctPns,     'teal',      'user'],
+            ['P3K',              $totalP3k,            $pctP3k,     'violet',    'monitor'],
+            ['P3K Paruh Waktu',  $totalP3kParuhWaktu,  $pctP3kParuh, 'champagne', 'clock'],
+            ['CPNS',             $totalCpns,           $pctCpns,    'warning',   'academic-cap'],
+            ['Kontrak',          $totalKontrak,        $pctKontrak, 'gold',      'file-text'],
+            ['Tetap',            $totalTetap,          $pctTetap,   'success',   'shield-check'],
+            ['Orientasi',        $totalOrientasi,      $pctOrientasi, 'muted',   'exclamation-circle'],
+            ['Medis',            $totalMedis,          $pctMedis,   'rose',      'activity'],
+            ['Non Medis',        $totalNonMedis,       $pctNonMedis, 'sky',      'user-minus'],
         ];
     @endphp
-    <div class="sdm-stat-grid">
-        @foreach ($statCards as $card)
-        <div class="sdm-sc">
-            <div class="sdm-sc-icon ic-{{ $card['color'] }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="{{ $card['stroke'] }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    {!! $card['icon'] !!}
-                </svg>
-            </div>
-            <div class="sdm-sc-body">
-                <div class="sdm-sc-label">{{ $card['label'] }}</div>
-                <div class="sdm-sc-val">{{ number_format($card['value']) }} <span>Orang</span></div>
-                <div class="sdm-sc-pct">{{ $card['sublabel'] }}</div>
-                <div class="sdm-sc-bar">
-                    <div class="sdm-sc-bar-fill bar-{{ $card['color'] }}" style="width:{{ min((int) $card['pct'], 100) }}%"></div>
-                </div>
-            </div>
-        </div>
+    <div class="pc-kpi-grid pc-kpi-grid--5">
+        @foreach ($statCards as $idx => [$label, $nilai, $pct, $warna, $ikon])
+            <x-portal.kpi-card size="sm" :label="$label" :icon="$ikon" :color="$warna"
+                :count="$nilai ?? 0" unit="Orang" :sub="$idx === 0 ? '100% dari keseluruhan' : $pct . '% dari total'" :i="$idx">
+                <div class="pc-bar pc-bar--kartu" style="--bar: var(--k); --w: {{ min((int) $pct, 100) }}%"><span></span></div>
+            </x-portal.kpi-card>
         @endforeach
     </div>
 
-
-    {{-- ── UNIT & JABATAN PERLU PERHATIAN  ── --}}
+    {{-- ═══ UNIT & JABATAN PERLU PERHATIAN ═══ --}}
     <div class="mon-section">
         <div class="mon-section-title">Unit &amp; Jabatan Perlu Perhatian</div>
-        <div class="prio-grid">
+        <div class="pc-grid-2">
 
-            {{-- CARD 1: Unit Perlu Perhatian → chart batang horizontal (Chart.js) --}}
-            <div class="mon-card">
-                <div class="mon-card-hd">
-                    <span class="mon-card-title">Unit Perlu Perhatian</span>
-                    <span class="mon-card-sub">Total kekurangan formasi per unit</span>
+            {{-- Unit Perlu Perhatian → chart batang horizontal (Chart.js) --}}
+            <x-portal.panel title="Unit Perlu Perhatian" subtitle="Total kekurangan formasi per unit" :i="10">
+                <div class="pc-panel-body">
+                    @if (empty($prioritasUnit))
+                        <div class="rk-empty-state">Tidak ada unit yang perlu perhatian saat ini.</div>
+                    @else
+                        <div class="uprio-chart-wrap">
+                            <canvas id="prioUnitChart"></canvas>
+                        </div>
+                    @endif
                 </div>
-                @if (empty($prioritasUnit))
-                <div class="rk-empty-state">Tidak ada unit yang perlu perhatian saat ini.</div>
-                @else
-                <div class="uprio-chart-wrap">
-                    <canvas id="prioUnitChart"></canvas>
-                </div>
-                @endif
-            </div>
+            </x-portal.panel>
 
-            {{-- CARD 2: Jabatan Perlu Perhatian  --}}
-            <div class="mon-card">
-                <div class="mon-card-hd">
-                    <span class="mon-card-title">Jabatan Perlu Perhatian</span>
-                    <span class="mon-card-sub">Ranking jabatan dgn kekurangan formasi terbanyak</span>
-                </div>
+            {{-- Jabatan Perlu Perhatian --}}
+            <x-portal.panel title="Jabatan Perlu Perhatian" subtitle="Ranking jabatan dengan kekurangan formasi terbanyak" :i="11">
                 @php
-                    // Warna badge kategori disamain sama yang dipakai tabel Bezetting biar konsisten
+                    // Warna badge kategori disamakan dengan tabel Bezetting
                     $katCls        = ['Dokter' => 'kat-dokter', 'Perawat' => 'kat-perawat', 'Farmasi' => 'kat-farmasi', 'Medis Lainnya' => 'kat-medis'];
                     $maxKekJabatan = collect($prioritasJabatan)->max('kekurangan') ?: 1;
                 @endphp
-                <div class="jprio-list">
-                    @forelse ($prioritasJabatan as $i => $p)
-                    @php $trackPct = min((int) round($p['kekurangan'] / $maxKekJabatan * 100), 100); @endphp
-                    <button type="button" class="jprio-item" onclick="sdmScrollToUnit('{{ $p['slug'] }}')">
-                        <span class="jprio-rank">{{ $i + 1 }}</span>
-                        <div class="jprio-body">
-                            <div class="jprio-top">
-                                <span class="jprio-jabatan">{{ $p['jabatan'] }}</span>
-                                <span class="jprio-kekurangan">-{{ $p['kekurangan'] }}</span>
-                            </div>
-                            <div class="jprio-track">
-                                <div class="jprio-track-fill" data-target-width="{{ $trackPct }}%" style="width:0%"></div>
-                            </div>
-                            <div class="jprio-meta">
-                                <span class="jprio-unit">{{ $p['unit'] }}</span>
-                                <span class="kat-badge {{ $katCls[$p['kategori']] ?? 'kat-lainnya' }}">{{ $p['kategori'] }}</span>
-                            </div>
-                        </div>
-                    </button>
-                    @empty
-                    <div class="rk-empty-state">Tidak ada jabatan yang perlu perhatian saat ini.</div>
-                    @endforelse
+                <div class="pc-panel-body">
+                    <div class="jprio-list">
+                        @forelse ($prioritasJabatan as $i => $p)
+                            @php $trackPct = min((int) round($p['kekurangan'] / $maxKekJabatan * 100), 100); @endphp
+                            <button type="button" class="jprio-item" style="--n: {{ $i }}" onclick="sdmScrollToUnit('{{ $p['slug'] }}')">
+                                <span class="jprio-rank">{{ $i + 1 }}</span>
+                                <div class="jprio-body">
+                                    <div class="jprio-top">
+                                        <span class="jprio-jabatan">{{ $p['jabatan'] }}</span>
+                                        <span class="jprio-kekurangan">-{{ $p['kekurangan'] }}</span>
+                                    </div>
+                                    <div class="jprio-track">
+                                        <div class="jprio-track-fill" data-target-width="{{ $trackPct }}%" style="width:0%"></div>
+                                    </div>
+                                    <div class="jprio-meta">
+                                        <span class="jprio-unit">{{ $p['unit'] }}</span>
+                                        <span class="kat-badge {{ $katCls[$p['kategori']] ?? 'kat-lainnya' }}">{{ $p['kategori'] }}</span>
+                                    </div>
+                                </div>
+                            </button>
+                        @empty
+                            <div class="rk-empty-state">Tidak ada jabatan yang perlu perhatian saat ini.</div>
+                        @endforelse
+                    </div>
                 </div>
-            </div>
+            </x-portal.panel>
 
         </div>
     </div>
 
-    {{-- BEZETTING FULL WIDTH --}}
-    <div class="sdm-panel sdm-bar-panel">
-        <div class="sdm-panel-hd" style="margin-bottom:12px">
-            <div class="sdm-panel-title">Bezetting SDM</div>
-            <span style="font-size:11px; color:var(--text-muted);">Cache diperbarui tiap 1 jam</span>
-        </div>
+    {{-- ═══ BEZETTING SDM (full width) ═══ --}}
+    @php
+        // Tile ringkasan bezetting: [label, nilai, warna angka+icon, nama icon]
+        $bezTiles = [
+            ['Total Jabatan',      $bezSummary['total'],           'var(--text-mid)', 'clipboard'],
+            ['Kekurangan',         $bezSummary['totalKurang'],     'var(--danger)',   'alert-triangle'],
+            ['Total Orang Kurang', $bezSummary['totalOrangKurang'], 'var(--rose)',    'users'],
+            ['Cukup',              $bezSummary['totalCukup'],      'var(--success)',  'check-circle'],
+            ['Surplus',            $bezSummary['totalLebih'],      'var(--teal)',     'trend-up'],
+        ];
+    @endphp
+    <x-portal.panel title="Bezetting SDM" :i="12">
+        <x-slot:actions><span class="bez-note">Cache diperbarui tiap 1 jam</span></x-slot:actions>
 
-            {{-- Summary cards --}}
-            <div class="bez-summary">
-                <div class="bez-sc">
-                    <div class="bez-sc-icon ic-slate">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        <div class="sdm-pad">
+            {{-- Summary tile --}}
+            <div class="pc-stat-grid">
+                @foreach ($bezTiles as [$label, $nilai, $warna, $ikon])
+                    <div class="pc-stat" style="--k: {{ $warna }}">
+                        <div class="pc-stat-head">
+                            <span class="pc-stat-label">{{ $label }}</span>
+                            <span class="pc-stat-icon"><x-icon :name="$ikon" width="14" height="14" /></span>
+                        </div>
+                        <div class="pc-stat-value" data-count-target="{{ $nilai }}" data-count-decimal="0">
+                            <span class="count-num">{{ $nilai }}</span>
+                        </div>
                     </div>
-                    <div>
-                        <div class="bez-sc-label">Total Jabatan</div>
-                        <div class="bez-sc-val">{{ $bezSummary['total'] }}</div>
-                    </div>
-                </div>
-                <div class="bez-sc">
-                    <div class="bez-sc-icon ic-red">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"></path></svg>
-                    </div>
-                    <div>
-                        <div class="bez-sc-label">Kekurangan</div>
-                        <div class="bez-sc-val red">{{ $bezSummary['totalKurang'] }}</div>
-                    </div>
-                </div>
-                <div class="bez-sc">
-                    <div class="bez-sc-icon ic-amber">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                    </div>
-                    <div>
-                        <div class="bez-sc-label">Total Orang Kurang</div>
-                        <div class="bez-sc-val red">{{ $bezSummary['totalOrangKurang'] }}</div>
-                    </div>
-                </div>
-                <div class="bez-sc">
-                    <div class="bez-sc-icon ic-green">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
-                    </div>
-                    <div>
-                        <div class="bez-sc-label">Cukup</div>
-                        <div class="bez-sc-val green">{{ $bezSummary['totalCukup'] }}</div>
-                    </div>
-                </div>
-                <div class="bez-sc">
-                    <div class="bez-sc-icon ic-teal">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15V9"></path><path d="M12 15v-3"></path><path d="M6 15v-6"></path><path d="M2 9.5 8 5l4 3 8-5"></path></svg>
-                    </div>
-                    <div>
-                        <div class="bez-sc-label">Surplus</div>
-                        <div class="bez-sc-val teal">{{ $bezSummary['totalLebih'] }}</div>
-                    </div>
-                </div>
+                @endforeach
             </div>
 
             {{-- Pill tabs --}}
@@ -233,7 +150,7 @@
             {{-- Search + filter --}}
             <div class="bez-search">
                 <div class="bez-search-input-wrap">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <x-icon name="search" width="14" height="14" />
                     <input type="text" id="bez-search" placeholder="Cari jabatan..." oninput="bezRender()">
                 </div>
                 <select id="bez-kat" onchange="bezRender()">
@@ -246,7 +163,7 @@
                 </select>
             </div>
 
-            {{-- Tabel full width --}}
+            {{-- Tabel full width (baris diisi sdm.js) --}}
             <div class="bez-table-wrap">
                 <table class="bez-table">
                     <thead>
@@ -261,76 +178,73 @@
                     <tbody id="bez-tbody"></tbody>
                 </table>
                 <div class="bez-empty-state" id="bez-empty-state" style="display:none">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <x-icon name="search" width="26" height="26" />
                     <span>Tidak ada data yang cocok</span>
                 </div>
             </div>
         </div>
+    </x-portal.panel>
 
-    {{-- BOTTOM ROW: BAR CHART + SHIFT --}}
-    <div class="sdm-bottom-row">
+    {{-- ═══ BOTTOM ROW: BAR CHART + SHIFT ═══ --}}
+    <div class="pc-grid-2">
 
-        {{-- Bar Chart Distribusi Status Kepegawaian --}}
-        <div class="sdm-panel">
-            <div class="sdm-panel-hd">
-                <div class="sdm-panel-title">Distribusi Pegawai Berdasarkan Status Kepegawaian</div>
+        <x-portal.panel title="Distribusi Pegawai Berdasarkan Status Kepegawaian" :i="13">
+            <div class="pc-panel-body">
+                <canvas id="statusBarChart" height="200"></canvas>
             </div>
-            <canvas id="statusBarChart" height="200"></canvas>
-        </div>
+        </x-portal.panel>
 
-        {{-- Shift Hari Ini --}}
-        <div class="sdm-panel">
-            <div class="sdm-panel-hd">
-                <div class="sdm-panel-title">Shift Hari Ini</div>
-            </div>
-            <div class="shift-list">
-                @php $shiftCls = ['PAGI' => 'pagi', 'SIANG' => 'siang', 'MALAM' => 'malam']; @endphp
-                @foreach (['PAGI', 'SIANG', 'MALAM'] as $shift)
-                @php
-                    $cls     = $shiftCls[$shift];
-                    $summary = $shiftSummary[$shift] ?? ['total' => 0, 'detail' => []];
-                @endphp
-                <div class="shift-item">
-                    <div class="shift-side {{ $cls }}">
-                        <div class="shift-name">{{ $shift }}</div>
-                    </div>
-                    <div class="shift-detail">
-                        @forelse ($summary['detail'] as $profesi => $jumlah)
-                            <div class="shift-prof-row">
-                                <span class="shift-prof-name">{{ $profesi }}</span>
-                                <span class="shift-prof-val">{{ $jumlah }}</span>
+        <x-portal.panel title="Shift Hari Ini" :i="14">
+            <div class="pc-panel-body">
+                <div class="shift-list">
+                    @php $shiftCls = ['PAGI' => 'pagi', 'SIANG' => 'siang', 'MALAM' => 'malam']; @endphp
+                    @foreach (['PAGI', 'SIANG', 'MALAM'] as $shift)
+                        @php
+                            $cls     = $shiftCls[$shift];
+                            $summary = $shiftSummary[$shift] ?? ['total' => 0, 'detail' => []];
+                        @endphp
+                        <div class="shift-item">
+                            <div class="shift-side {{ $cls }}">
+                                <div class="shift-name">{{ $shift }}</div>
                             </div>
-                        @empty
-                            <div style="font-size:11px; color:#94a3b8; grid-column:1/-1; align-self:center;">
-                                Detail profesi belum tersedia
+                            <div class="shift-detail">
+                                @forelse ($summary['detail'] as $profesi => $jumlah)
+                                    <div class="shift-prof-row">
+                                        <span class="shift-prof-name">{{ $profesi }}</span>
+                                        <span class="shift-prof-val">{{ $jumlah }}</span>
+                                    </div>
+                                @empty
+                                    <div style="font-size:.68rem; color:var(--text-low); grid-column:1/-1; align-self:center;">
+                                        Detail profesi belum tersedia
+                                    </div>
+                                @endforelse
                             </div>
-                        @endforelse
-                    </div>
-                    <div class="shift-total-bubble">
-                        <div class="stb-val {{ $cls }}">{{ number_format($summary['total']) }}</div>
-                        <div class="stb-label">Orang</div>
-                    </div>
+                            <div class="shift-total-bubble">
+                                <div class="stb-val {{ $cls }}">{{ number_format($summary['total']) }}</div>
+                                <div class="stb-label">Orang</div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
-                @endforeach
             </div>
-        </div>
+        </x-portal.panel>
 
     </div>
 
-{{-- ── DETAIL RASIO KECUKUPAN SDM PER UNIT ── --}}
-    <div class="mon-section" style="margin-top:20px">
+    {{-- ═══ DETAIL RASIO KECUKUPAN SDM PER UNIT ═══ --}}
+    <div class="mon-section">
         <div class="mon-section-title">Detail Rasio Kecukupan SDM per Unit</div>
 
         @php
-            // Badge status per baris jabatan (dipakai di kolom "Status" tabel detail tiap unit)
+            // Badge status per baris jabatan (kolom "Status" tabel detail tiap unit)
             $ketBadge = ['KURANG' => 'rk-badge-red', 'LEBIH' => 'rk-badge-blue', 'CUKUP' => 'rk-badge-green'];
 
-            // Rekap jumlah unit per status, buat angka di pill filter toolbar di bawah
-            $rkTotalUnit     = count($unitDetail);
-            $rkStatusCounts  = collect($unitDetail)->countBy('status');
+            // Rekap jumlah unit per status, untuk angka di pill filter
+            $rkTotalUnit    = count($unitDetail);
+            $rkStatusCounts = collect($unitDetail)->countBy('status');
         @endphp
 
-        {{-- Legend: arti warna badge status jabatan, diloop dari $ketBadge biar 1 sumber kebenaran sama tabel detail --}}
+        {{-- Legend: diloop dari $ketBadge supaya satu sumber dengan tabel detail --}}
         <div class="rk-legend">
             <span class="rk-legend-label">Keterangan status jabatan:</span>
             @foreach ($ketBadge as $ket => $cls)
@@ -338,12 +252,10 @@
             @endforeach
         </div>
 
-        {{-- Toolbar: cari nama unit + filter status + bulk expand/collapse --}}
+        {{-- Toolbar: cari unit + filter status + buka/tutup semua --}}
         <div class="rk-toolbar">
             <div class="bez-search-input-wrap rk-unit-search-wrap">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
+                <x-icon name="search" width="14" height="14" />
                 <input type="text" id="rk-unit-search" placeholder="Cari nama unit / ruangan..." oninput="rkUnitRender()">
             </div>
             <div class="bez-tabs" data-role="rk-status-tabs">
@@ -381,9 +293,10 @@
             @forelse ($unitDetail as $i => $u)
                 <x-portal.rk-unit-card :u="$u" :i="$i" :ket-badge="$ketBadge" />
             @empty
-            <div class="rk-empty-state">Data detail per unit belum tersedia.</div>
+                <div class="rk-empty-state">Data detail per unit belum tersedia.</div>
             @endforelse
         </div>
+    </div>
 
 </div>
 @endsection

@@ -13,6 +13,7 @@ use App\Http\Controllers\GantiPasswordController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\DaftarController;
 use App\Http\Controllers\IkuController;
+use App\Http\Controllers\PembaruanController;
 
 // Root redirect
 Route::get('/', function () {
@@ -47,13 +48,18 @@ Route::middleware(['auth', 'aktif', 'wajib.ganti'])->group(function () {
         ->middleware('throttle:6,1')
         ->name('akun.password.simpan');
 
-
+    // Lonceng "Yang baru": catat bahwa user sudah membuka catatan pembaruan
+    Route::post('/pembaruan/dilihat', [PembaruanController::class, 'dilihat'])->name('pembaruan.dilihat');
 
     // Khusus admin: kelola pengguna dan rute cek database untuk pengecekan manual
     Route::middleware('role:admin')->group(function () {
         // Setujui pendaftar baru, ubah role, reset password, nonaktifkan akun
         Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna');
         Route::patch('/pengguna/{pengguna}', [PenggunaController::class, 'perbarui'])->name('pengguna.perbarui');
+                // Tulis, terbitkan, dan hapus pengumuman pembaruan (lonceng "Yang baru")
+        Route::get('/pembaruan', [PembaruanController::class, 'index'])->name('pembaruan');
+        Route::post('/pembaruan', [PembaruanController::class, 'terbitkan'])->middleware('throttle:20,1')->name('pembaruan.terbitkan');
+        Route::delete('/pembaruan/{pembaruan}', [PembaruanController::class, 'hapus'])->name('pembaruan.hapus');
 
         Route::get('/cek-db', function () {
             $status = DB::connection('klaim_bpjs')->select("

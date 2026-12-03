@@ -1,5 +1,5 @@
 {{--
-    Rombakan dashi v2 - Kartu ringkasan (KPI) bersama untuk semua halaman portal.
+    Kartu ringkasan (KPI) bersama untuk semua halaman portal.
     Gaya ada di resources/css/layout/cards.css (.pc-kpi*).
 
     Nilai teks biasa:
@@ -18,16 +18,17 @@
     Atribut HTML biasa ikut diteruskan (id, title, class, data-*):
     <x-portal.kpi-card ... id="borKpiCard" class="pc-kpi--klik" />
 
-    color   : sky | success | danger | teal | warning | violet | rose | muted
+    color   : sky | success | danger | teal | warning | violet | rose | gold | champagne | muted
+    size    : md (default) | sm (kompak, untuk deretan banyak kartu)
     i       : urutan animasi masuk (0, 1, 2, ...)
     count   : kalau diisi, angka dihitung naik oleh utils/count-up.js; value diabaikan
     decimal : jumlah angka di belakang koma untuk count
 --}}
-@props(['label', 'icon', 'value' => null, 'count' => null, 'decimal' => 0, 'unit' => null, 'sub' => null, 'color' => 'sky', 'i' => 0])
+@props(['label', 'icon', 'value' => null, 'count' => null, 'decimal' => 0, 'unit' => null, 'sub' => null, 'color' => 'sky', 'size' => 'md', 'i' => 0])
 
 @php $hitung = $count !== null; @endphp
 
-<article {{ $attributes->merge(['class' => "pc-kpi pc-kpi--{$color}", 'style' => "--i: {$i}"]) }}>
+<article {{ $attributes->merge(['class' => "pc-kpi pc-kpi--{$color}" . ($size === 'sm' ? ' pc-kpi--sm' : ''), 'style' => "--i: {$i}"]) }}>
     <div class="pc-kpi-icon"><x-icon :name="$icon" width="18" height="18" /></div>
     <div class="pc-kpi-body">
         <div class="pc-kpi-label">{{ $label }}</div>
