@@ -11,7 +11,7 @@
             aria-haspopup="dialog" aria-expanded="false" aria-controls="pembaruan-panel"
             aria-label="Yang baru di DASH-i{{ $p['jumlah'] ? ', ' . $p['jumlah'] . ' belum dibaca' : '' }}">
         <x-icon name="bell" width="16" height="16" />
-        <span class="pb-bel-teks">Yang baru</span>
+        <span class="pb-bel-teks">Yang Baru</span>
         <span class="pb-angka" aria-hidden="true">{{ $p['jumlah'] }}</span>
     </button>
 @endif

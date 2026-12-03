@@ -29,23 +29,36 @@
 }
 .hero-desc { font-size: .87rem; color: var(--text-mid); margin-top: .55rem; max-width: 40ch; }
 
-.hero-filter { display: flex; gap: .6rem; flex-wrap: wrap; }
+/* Bar kontrol di kanan hero: lonceng, jam, bulan, tahun menyatu dalam SATU kapsul kaca,
+   tinggi sama, dipisah garis tipis. Lonceng hanya ada bila ada pengumuman (atau untuk admin). */
+.hero-filter {
+    display: flex; align-items: stretch; flex-wrap: nowrap; align-self: flex-start;
+    border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+}
+.hero-filter :is(.pb-bel, .hero-clock, .hero-select) {
+    height: 38px; border-width: 0; border-radius: 0;
+}
+.hero-filter :is(.pb-bel, .hero-clock, .hero-select) + :is(.pb-bel, .hero-clock, .hero-select) {
+    border-left: 1px solid var(--border);
+}
+.hero-filter .pb-bel:focus-visible { outline-offset: -2px; }   /* ring tidak terpotong tepi kapsul */
+
 .hero-select {
-    background: var(--wash-2); border: 1px solid var(--border); color: var(--text-hi);
-    font-size: .78rem; padding: .58rem 1.05rem; border-radius: 12px; font-family: var(--mono);
-    appearance: none; padding-right: 2.2rem; cursor: pointer; transition: border-color .25s, background .25s;
+    background-color: var(--wash-2); color: var(--text-hi);
+    font-size: .76rem; padding: 0 2.2rem 0 1rem; font-family: var(--mono);
+    appearance: none; cursor: pointer; transition: background-color .25s;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right .8rem center;
 }
-.hero-select:hover { border-color: var(--border-hi); background-color: var(--glass-strong); }
+.hero-select:hover { background-color: var(--glass-strong); }
+.hero-select:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
 .hero-select option { background: var(--bg-1); color: var(--text-hi); }
 
 .hero-clock {
     display: flex; align-items: center; gap: .45rem;
-    font-size: .74rem; font-family: var(--mono); color: var(--text-mid);
-    background: var(--wash-2); border: 1px solid var(--border);
-    padding: .5rem .85rem; border-radius: 999px;
-    transition: background .4s ease, border-color .4s ease;
+    font-size: .76rem; font-family: var(--mono); color: var(--text-mid);
+    background: var(--wash-2); padding: 0 1rem;
+    transition: background .4s ease;
 }
 
 .hero-stats { display: flex; gap: 2.4rem; margin-top: 1.85rem; position: relative; z-index: 1; flex-wrap: wrap; }
@@ -63,9 +76,12 @@ background: radial-gradient(circle, color-mix(in srgb, var(--champagne) 22%, tra
     .hero-title { font-size: 1.25rem; }
     .hero-desc  { font-size: .78rem; }
 
-    .hero-filter { width: 100%; gap: .5rem; }
-    .hero-filter .hero-select { flex: 1; min-width: 0; }
-    .hero-filter .hero-clock { flex: 1 1 100%; justify-content: center; }
+    /* Mobile: kapsul yang sama, jam di baris atas, bulan | tahun di baris bawah. Lonceng jadi bulat di pojok hero. */
+    .hero-filter { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    .hero-filter .hero-select { width: 100%; min-width: 0; }
+    .hero .hero-filter .hero-clock { grid-column: 1 / -1; justify-content: center; border-left-width: 0; border-bottom: 1px solid var(--border); }
+    .hero .hero-filter #filter-bulan { border-left-width: 0; }
+    .hero .hero-filter .pb-bel { border-width: 1px; border-radius: 999px; }
 
     .hero-stats { gap: 0; justify-content: space-between; margin-top: 1.15rem; }
     .hstat { flex: 1; padding-left: 0; border-left: none; text-align: center; }
