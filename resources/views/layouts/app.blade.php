@@ -75,8 +75,6 @@
 
     {{-- Hover-zone: strip tipis nempel di tepi kiri layar (gagang kecilnya digambar lewat CSS) --}}
     <div id="sidebar-hover-zone" aria-hidden="true"></div>
-        {{-- Lonceng "Yang baru": pengumuman ditulis admin di halaman Kelola Pembaruan --}}
-    <x-pembaruan />
     {{-- Sidebar --}}
     <aside id="sidebar" aria-label="Menu samping">
 
@@ -188,6 +186,9 @@
             localStorage.setItem('dash-theme', next);
         }
     </script>
+
+    {{-- Elemen yang harus menempel ke layar (panel/toast); halaman mendorongnya lewat @push('overlay') --}}
+    @stack('overlay')
 
     @stack('scripts')
 </body>

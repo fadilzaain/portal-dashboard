@@ -41,6 +41,29 @@ class Pembaruan extends Model
         }
     }
 
+    // Ringkasan untuk lonceng, dihitung sekali per permintaan lalu dipakai bersama oleh tombol dan panel.
+    // 'tampil': pengguna biasa hanya melihat lonceng bila sudah ada pengumuman, admin selalu (untuk menulis).
+    private static array $ringkasanCache = [];
+
+    public static function ringkasan(?User $user): array
+    {
+        $kunci = $user?->id ?? 0;
+
+        if (! isset(self::$ringkasanCache[$kunci])) {
+            $rilis = static::terbaru();
+            $baru = $rilis->filter(fn (self $r) => $r->baruUntuk($user))->values();
+
+            self::$ringkasanCache[$kunci] = [
+                'rilis' => $rilis,
+                'baru' => $baru,
+                'jumlah' => $baru->count(),
+                'tampil' => $rilis->isNotEmpty() || (bool) $user?->isAdmin(),
+            ];
+        }
+
+        return self::$ringkasanCache[$kunci];
+    }
+
     // Apakah pengumuman ini belum dilihat user.
     // Akun yang belum pernah membuka lonceng hanya dihitung untuk pengumuman 30 hari terakhir,
     // supaya akun baru tidak langsung melihat tumpukan "belum dibaca".

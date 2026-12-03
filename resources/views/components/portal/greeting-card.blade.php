@@ -9,7 +9,7 @@
     <div class="hero-glow"></div>
 
     <div class="hero-top">
-        <div>
+        <div class="hero-teks">
             <p class="hero-eyebrow" id="greeting-time">—</p>
             <h1 class="hero-title">
                 Selamat datang, <span class="hero-name-accent">{{ explode(' ', auth()->user()->name ?? 'Pengguna')[0] }}</span>
@@ -19,6 +19,9 @@
 
         {{-- Jam (pindahan dari topbar) + Filter Bulan & Tahun --}}
         <div class="hero-filter">
+            {{-- Lonceng "Yang baru" (hanya ada di Beranda); panel dan toast-nya ada di @push('overlay') dashboard/index --}}
+            <x-pembaruan.tombol />
+
             <div class="hero-clock">
                 <x-icon name="clock" width="13" height="13" />
                 <span id="hero-clock-text">—</span>

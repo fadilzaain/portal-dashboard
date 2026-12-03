@@ -41,6 +41,11 @@
 </div>
 @endsection
 
+{{-- Panel + toast lonceng "Yang baru": hanya di Beranda, di luar hero supaya tidak terpotong --}}
+@push('overlay')
+<x-pembaruan />
+@endpush
+
 @push('scripts')
 <script>
     window.DASHBOARD_DATA = {

@@ -1,31 +1,24 @@
 {{--
-    Lonceng "Yang baru" + panel catatan pembaruan + toast sekali-lewat.
+    Panel catatan pembaruan + toast sekali-lewat untuk lonceng "Yang baru" di Beranda.
+    Tombolnya ada di <x-pembaruan.tombol /> (di dalam hero). Komponen ini dipasang lewat @push('overlay')
+    di dashboard/index.blade.php supaya berada langsung di <body> dan tidak ikut terpotong/bergeser oleh hero.
     Isi pengumuman ditulis admin di halaman Kelola Pembaruan (tabel `pembaruan`).
     Perilaku: resources/js/layout/pembaruan.js
 --}}
 @php
     $saya = auth()->user();
     $admin = (bool) $saya?->isAdmin();
-    $rilis = \App\Models\Pembaruan::terbaru();
-    $baru = $rilis->filter(fn ($r) => $r->baruUntuk($saya))->values();
-    $jumlah = $baru->count();
+    $p = \App\Models\Pembaruan::ringkasan($saya);
+    $rilis = $p['rilis'];
+    $baru = $p['baru'];
     $label = \App\Models\Pembaruan::JENIS;
 
     // Pengingat untuk admin: belum pernah ada pengumuman, atau yang terakhir sudah lebih dari 14 hari
     $sudahLama = $admin && (! $rilis->first() || $rilis->first()->diterbitkan_pada->lt(now()->subDays(14)));
 @endphp
 
-{{-- Pengguna biasa hanya melihat lonceng kalau sudah ada pengumuman; admin selalu melihatnya (untuk menulis) --}}
-@if ($rilis->isNotEmpty() || $admin)
-<div id="pembaruan" data-url="{{ route('pembaruan.dilihat') }}" data-baru="{{ $jumlah }}" data-versi="{{ $baru->first()?->id }}">
-
-    <button type="button" id="pembaruan-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="pembaruan-panel"
-            aria-label="Yang baru di Dash-i{{ $jumlah ? ', ' . $jumlah . ' belum dibaca' : '' }}">
-        <x-icon name="bell" width="18" height="18" />
-        @if ($jumlah)
-            <span class="pb-titik" aria-hidden="true"></span>
-        @endif
-    </button>
+@if ($p['tampil'])
+<div id="pembaruan" data-url="{{ route('pembaruan.dilihat') }}" data-baru="{{ $p['jumlah'] }}" data-versi="{{ $baru->first()?->id }}">
 
     <section id="pembaruan-panel" role="dialog" aria-label="Yang baru di Dash-i" tabindex="-1">
         <header class="pb-kepala">
@@ -69,7 +62,7 @@
         @endif
     </section>
 
-    @if ($jumlah)
+    @if ($p['jumlah'])
         <div id="pembaruan-toast" role="status" aria-live="polite">
             <div class="pb-toast-teks">
                 <strong>Ada pembaruan v{{ $baru->first()->versi }}</strong>
