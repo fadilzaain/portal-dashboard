@@ -9,17 +9,22 @@
 @endpush
 
 @section('content')
+@php
+    // Jumlah kartu dashboard di bawah. Ubah angka ini kalau menambah/mengurangi kartu (dipakai hero dan judul seksi).
+    $totalDashboard = 6;
+@endphp
 <div class="fade-up">
 
     <x-portal.greeting-card
         :bulan="$bulan ?? now()->month"
         :tahun="$tahun ?? now()->year"
         :bulanLabel="$bulanLabel ?? 'Mei'"
+        :total="$totalDashboard"
     />
 
     <div class="section-header">
         <span class="section-title">Dashboards Tersedia</span>
-        <span class="section-count">6 aplikasi</span>
+        <span class="section-count">{{ $totalDashboard }} aplikasi</span>
     </div>
 
     <div class="app-grid">

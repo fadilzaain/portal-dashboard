@@ -3,7 +3,7 @@
     Style-nya ada di resources/css/portal/dashboard.css.  komponen ini
     murni markup + data, biar gampang dikembangkan tanpa nyari-nyari CSS.
 --}}
-@props(['bulan', 'tahun', 'bulanLabel'])
+@props(['bulan', 'tahun', 'bulanLabel', 'total' => 6])
 
 <div class="hero">
     <div class="hero-glow"></div>
@@ -41,7 +41,7 @@
 
     <div class="hero-stats">
         <div class="hstat">
-            <div class="hstat-val">5</div>
+            <div class="hstat-val">{{ $total }}</div>
             <div class="hstat-lbl">Total Dashboard</div>
         </div>
         <div class="hstat">
