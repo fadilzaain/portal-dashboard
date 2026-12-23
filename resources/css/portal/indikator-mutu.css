@@ -19,3 +19,6 @@
 .im-jenis { display: block; margin-top: 4px; font-size: .68rem; color: var(--text-low); }
 .im-pesan { padding: 36px 20px !important; text-align: center; color: var(--text-mid) !important; }
 @media (max-width: 600px) { .im-wrap { padding: 0 12px 12px; } }
+
+.pc-panel { min-width: 0; }
+.pc-panel canvas { max-width: 100% !important; }

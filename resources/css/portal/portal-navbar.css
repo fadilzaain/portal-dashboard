@@ -232,3 +232,9 @@
     padding: 4px 10px;
   }
 }
+
+/* Layar sempit: judul dan filter turun baris, tidak saling gencet */
+@media (max-width: 900px) {
+  .pp-navbar-inner { flex-wrap: wrap; }
+  .pp-navbar-right { flex-wrap: wrap; flex-shrink: 1; min-width: 0; max-width: 100%; }
+}

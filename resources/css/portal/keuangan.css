@@ -220,3 +220,12 @@
     from { opacity: 0; transform: translateY(10px); }
     to   { opacity: 1; transform: translateY(0); }
 }
+
+@media (max-width: 640px) {
+  .pp-navbar-right, .bpjs-filter { width: 100%; }
+  .bpjs-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bpjs-filter input { flex: 1 1 120px; min-width: 0; }
+  .bpjs-filter .bpjs-terapkan { flex: 1 1 100%; }
+}
+.pc-panel { min-width: 0; }
+.pc-panel canvas { max-width: 100%; }
