@@ -21,8 +21,6 @@ class SdmController extends Controller
         $raw     = $this->sikawan->getSdmData();
         $sdm     = $this->sikawan->parse($raw);
 
-        $pct = fn(string $key) => $this->sikawan->pct($sdm[$key], $sdm['totalAktif']);
-
         // ── Bezetting ────────────────────────────────────────
         $bezData    = $this->bezetting->getData();
         $bezSummary = $this->bezetting->getSummary($bezData);
@@ -46,17 +44,6 @@ class SdmController extends Controller
             'totalOrientasi'     => $sdm['totalOrientasi'],
             'totalMedis'         => $sdm['totalMedis'],
             'totalNonMedis'      => $sdm['totalNonMedis'],
-
-            // Persentase untuk stat cards
-            'pctPns'       => $pct('totalPns'),
-            'pctP3k'       => $pct('totalP3k'),
-            'pctP3kParuh'  => $pct('totalP3kParuhWaktu'),
-            'pctCpns'      => $pct('totalCpns'),
-            'pctKontrak'   => $pct('totalKontrak'),
-            'pctTetap'     => $pct('totalTetap'),
-            'pctOrientasi' => $pct('totalOrientasi'),
-            'pctMedis'     => $pct('totalMedis'),
-            'pctNonMedis'  => $pct('totalNonMedis'),
 
             // Chart
             'statusLabels' => $sdm['statusLabels'],

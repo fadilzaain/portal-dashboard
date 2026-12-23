@@ -39,9 +39,24 @@ class SdmPerJenisService
             return collect();
         }
 
-        return Cache::remember('sdm_perjenis_data', $this->cacheTtl, function () {
-            return $this->fetchAndParse();
-        });
+        $data = Cache::get('sdm_perjenis_data');
+
+        if ($data === null) {
+            $data = $this->fetchAndParse();
+
+            // Hasil kosong (API gagal) cuma disimpan 60 detik: cepat coba lagi,
+            // tapi 1 halaman gak nembak API berkali-kali
+            Cache::put('sdm_perjenis_data', $data, $data->isNotEmpty() ? $this->cacheTtl : 60);
+        }
+
+        return $data;
+    }
+
+    // Persentase tersedia vs kebutuhan (maksimal 100%), dipakai juga oleh BezettingService
+    public static function hitungPct(int $tersedia, int $kebutuhan): int
+    {
+        if ($kebutuhan <= 0) return 100;
+        return (int) min(round($tersedia / $kebutuhan * 100), 100);
     }
 
     private function fetchAndParse(): Collection
@@ -121,7 +136,7 @@ class SdmPerJenisService
                 $unit      = (string) $unitKey; // array key numerik di-auto-cast PHP jadi int, dibalikin ke string
                 $kebutuhan = $rows->sum('kebutuhan');
                 $tersedia  = $rows->sum('jumlah');
-                $pct       = $kebutuhan > 0 ? (int) min(round($tersedia / $kebutuhan * 100), 100) : 100;
+                $pct       = self::hitungPct($tersedia, $kebutuhan);
 
                 return [
                     'unit'        => $unit,

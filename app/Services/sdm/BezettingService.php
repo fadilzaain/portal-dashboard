@@ -3,83 +3,42 @@
 namespace App\Services\Sdm;
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
+/**
+ * Rekap bezetting per jabatan (se-rumah sakit).
+ * Sumber datanya sama dengan section "Detail Rasio Kecukupan SDM per Unit"
+ * (API SI KAWAN lewat SdmPerJenisService), jadi gak perlu API terpisah lagi.
+ */
 class BezettingService
 {
-    private string $url;
-    private int $timeout;
-    private int $cacheTtl;
+    public function __construct(private SdmPerJenisService $sdmPerJenis) {}
 
-    public function __construct()
-    {
-        $this->url      = config('services.bezetting.url', '');
-        $this->timeout  = (int) config('services.bezetting.timeout', 15);
-        $this->cacheTtl = (int) config('services.bezetting.cache_ttl', 3600);
-    }
-
-    //Ambil data bezetting
+    // Gabungkan baris (unit, jabatan) jadi 1 baris per jabatan
     public function getData(): Collection
     {
-        if (empty($this->url)) {
-            Log::warning('BezettingService: API_BEZETTING_URL belum diset di .env');
-            return collect();
-        }
-
-        return Cache::remember('bezetting_data', $this->cacheTtl, function () {
-            return $this->fetchAndParse();
-        });
-    }
-
-    //Fetch dari API - parse ke Collection of objects
-    private function fetchAndParse(): Collection
-    {
-        try {
-            $response = Http::timeout($this->timeout)->get($this->url);
-
-            if (!$response->successful()) {
-                Log::warning('BezettingService: response tidak sukses', [
-                    'status' => $response->status(),
-                ]);
-                return collect();
-            }
-
-            $raw = $response->json();
-
-            if (!is_array($raw)) {
-                Log::warning('BezettingService: response bukan array');
-                return collect();
-            }
-
-            return collect($raw)->map(function ($row) {
-                // Handle variasi nama field 
-                $delta = (int) ($row['KURANG/ LEBIH'] ?? $row['KURANG/LEBIH'] ?? $row['KURANG_LEBIH'] ?? 0);
+        return $this->sdmPerJenis->getData()
+            // Nama jabatan disamakan dulu biar beda huruf besar/kecil gak jadi 2 baris
+            ->groupBy(fn($r) => mb_strtolower($r->jabatan))
+            ->map(function (Collection $rows) {
+                $kebutuhan = $rows->sum('kebutuhan');
+                $tersedia  = $rows->sum('jumlah');
+                // Minus = kurang, nol = cukup, plus = surplus
+                $delta     = $tersedia - $kebutuhan;
 
                 return (object) [
-                    'jabatan'    => trim($row['JABATAN'] ?? '-'),
-                    'kebutuhan'  => (int) ($row['KEBUTUHAN'] ?? 0),
-                    'tersedia'   => (int) ($row['JUMLAH PEGAWAI'] ?? $row['JUMLAH_PEGAWAI'] ?? 0),
+                    'jabatan'    => $rows->first()->jabatan,
+                    'kebutuhan'  => $kebutuhan,
+                    'tersedia'   => $tersedia,
                     'delta'      => $delta,
-                    'kekurangan' => $delta < 0 ? abs($delta) : 0,
-                    'kategori'   => JabatanKategori::resolve($row['JABATAN'] ?? ''),
-                    'pct'        => $this->hitungPct(
-                        (int) ($row['JUMLAH PEGAWAI'] ?? 0),
-                        (int) ($row['KEBUTUHAN'] ?? 0)
-                    ),
+                    'kekurangan' => max(0, -$delta),
+                    'kategori'   => $rows->first()->kategori,
+                    'pct'        => SdmPerJenisService::hitungPct($tersedia, $kebutuhan),
                 ];
-            })->filter(fn($r) => !empty($r->jabatan) && $r->jabatan !== '-');
-
-        } catch (\Exception $e) {
-            Log::error('BezettingService: gagal fetch', ['message' => $e->getMessage()]);
-            return collect();
-        }
+            })
+            ->values();
     }
 
-     //=================================
-     //Ringkasan summary cards
-     //================================
+    // Ringkasan untuk tile dan tab
     public function getSummary(Collection $data): array
     {
         $kurang = $data->filter(fn($r) => $r->delta < 0);
@@ -87,31 +46,20 @@ class BezettingService
         $lebih  = $data->filter(fn($r) => $r->delta > 0);
 
         return [
-            'total'          => $data->count(),
-            'totalKurang'    => $kurang->count(),
+            'total'            => $data->count(),
+            'totalKurang'      => $kurang->count(),
             'totalOrangKurang' => $kurang->sum('kekurangan'),
-            'totalLebih'     => $lebih->count(),
-            'totalCukup'     => $cukup->count(),
-            'kurang'         => $kurang->sortBy('delta')->values(),
-            'cukup'          => $cukup->sortBy('jabatan')->values(),
-            'lebih'          => $lebih->sortByDesc('delta')->values(),
+            'totalLebih'       => $lebih->count(),
+            'totalCukup'       => $cukup->count(),
+            'kurang'           => $kurang->sortBy('delta')->values(),
+            'cukup'            => $cukup->sortBy('jabatan')->values(),
+            'lebih'            => $lebih->sortByDesc('delta')->values(),
         ];
     }
 
-     //===========================================
-     //Flush cache manual 
-     //===========================================
+    // Flush cache manual (cache-nya nempel di SdmPerJenisService)
     public function flushCache(): void
     {
-        Cache::forget('bezetting_data');
-    }
-
-    //=====================================================
-    //Hitung persentase tersedia vs kebutuhan (0–100, max 100%)
-    //=====================================================
-    private function hitungPct(int $tersedia, int $kebutuhan): int
-    {
-        if ($kebutuhan <= 0) return 100;
-        return (int) min(round($tersedia / $kebutuhan * 100), 100);
+        $this->sdmPerJenis->flushCache();
     }
 }

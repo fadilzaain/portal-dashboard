@@ -1,3 +1,4 @@
+@import './sdm-ringkasan.css';
 /* ══════════════════════════════════════════════════════════
    PORTAL SDM — HANYA gaya khusus halaman ini.
    Kartu (.pc-kpi), panel (.pc-panel), tile angka (.pc-stat) dan seluruh
@@ -94,9 +95,6 @@
 .jprio-meta .kat-badge { flex-shrink: 0; }
 
 /* ── Bezetting: summary tile ── */
-.sdm-pad { padding: 16px 20px 18px; }
-.bez-note { font-size: .68rem; color: var(--text-low); }
-.sdm-wrap .pc-stat-grid { --cols: 5; }
 
 /* Pill tabs + indikator geser (dipakai Bezetting & filter status unit) */
 .bez-tabs {
@@ -149,7 +147,6 @@
 .bez-tab:not(.is-active).t-semua  .cnt { background: var(--wash-2);      color: var(--text-mid); }
 
 /* Search + filter */
-.bez-search { display: flex; gap: 8px; margin-bottom: 10px; }
 .bez-search-input-wrap {
     flex: 1; display: flex; align-items: center; gap: 8px;
     background: var(--wash-2);
@@ -162,36 +159,9 @@
 .bez-search-input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
 .bez-search-input-wrap input { flex: 1; border: none; background: transparent; outline: none; font: inherit; font-size: .76rem; color: var(--text-hi); }
 .bez-search-input-wrap input::placeholder { color: var(--text-low); }
-.bez-search select {
-    background: var(--wash-2); border: 1px solid var(--border); border-radius: 11px;
-    color: var(--text-hi); font: inherit; font-size: .76rem;
-    padding: 7px 11px; min-width: 130px;
-}
 
 /* Tabel Bezetting */
-.bez-table-wrap { max-height: 340px; overflow: auto; position: relative; -webkit-overflow-scrolling: touch; }
-.bez-table-wrap::-webkit-scrollbar { width: 4px; }
-.bez-table-wrap::-webkit-scrollbar-track { background: transparent; }
-.bez-table-wrap::-webkit-scrollbar-thumb { background: var(--sky-dim); border-radius: 2px; }
 
-.bez-table { width: 100%; border-collapse: collapse; font-size: .76rem; table-layout: fixed; }
-.bez-table thead th {
-    position: sticky; top: 0; z-index: 1;
-    padding: 8px;
-    font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
-    text-align: left;
-    color: var(--text-low);
-    background: var(--bg-1);                       /* solid: baris tabel yang di-scroll tidak tembus */
-    border-bottom: 1px solid var(--border);
-}
-.bez-table thead th.r { text-align: right; }
-.bez-table thead th.c { text-align: center; }
-.bez-table tbody td { padding: 10px 8px; border-bottom: 1px solid var(--border); color: var(--text-hi); vertical-align: middle; }
-.bez-table tbody tr { transition: background .2s ease; }
-.bez-table tbody tr:hover td { background: var(--wash-1); }
-.bez-table tbody tr:last-child td { border-bottom: none; }
-.bez-table td.r { text-align: right; }
-.bez-table td.c { text-align: center; }
 
 .kat-badge {
     display: inline-block; margin-top: 2px;
@@ -205,16 +175,7 @@
 .kat-lainnya { background: var(--wash-2);     color: var(--text-mid); }
 
 /* Dipakai render JS tabel Bezetting (renderBezTable() di sdm.js) */
-.mini-bar  { width: 100%; height: 5px; background: var(--wash-2); border-radius: 99px; overflow: hidden; margin-top: 3px; }
-.mini-fill { height: 100%; border-radius: 99px; transition: width .8s var(--ease-sb); }
-.mini-fill.tone-red   { background: var(--danger); }
-.mini-fill.tone-green { background: var(--success); }
-.mini-fill.tone-blue  { background: var(--sky); }
 
-.bez-empty-state {
-    display: none; flex-direction: column; align-items: center; gap: 8px;
-    padding: 28px 10px; color: var(--text-mid); font-size: .76rem;
-}
 
 /* ── Shift Hari Ini ── */
 .shift-list { display: flex; flex-direction: column; gap: 12px; }
@@ -351,22 +312,16 @@
 /* ── Matikan gerak (aksesibilitas) ── */
 @media (prefers-reduced-motion: reduce) {
     .jprio-item { animation: none; }
-    .rk-expand, .rk-chevron, .bez-tab-indicator, .jprio-track-fill, .mini-fill { transition: none; }
+    .rk-expand, .rk-chevron, .bez-tab-indicator, .jprio-track-fill { transition: none; }
     .bez-tabs.bez-tab-hint .bez-tab-indicator { animation: none; }
     .rk-card:not(.open):hover, .shift-item:hover, .jprio-item:hover { transform: none; }
 }
 
 /* ── Responsif ── */
-@media (max-width: 1200px) { .sdm-wrap .pc-stat-grid { --cols: 3; } }
 @media (max-width: 600px) {
     .sdm-wrap { padding: 0 12px 12px; }
-    .sdm-wrap .pc-stat-grid { --cols: 2; }
-    .sdm-pad { padding: 14px 14px 16px; }
     .bez-tabs { display: flex; width: 100%; }
     .bez-tab { flex: 1; justify-content: center; padding: 6px 8px; }
-    .bez-search { flex-wrap: wrap; }
-    .bez-search select { flex: 1; min-width: 0; }
-    .bez-table { min-width: 460px; table-layout: auto; }
 
     .rk-toolbar { flex-direction: column; align-items: stretch; }
     .rk-unit-search-wrap { max-width: none; }

@@ -23,30 +23,18 @@
         </div>
     </x-portal.navbar>
 
-    {{-- ═══ STAT CARDS (komponen bersama <x-portal.kpi-card size="sm">) ═══ --}}
-    @php
-        // [label, nilai, persen dari total, warna kartu, nama icon di <x-icon>]
-        $statCards = [
-            ['Total Pegawai',    $totalPegawai,        100,         'sky',       'users'],
-            ['PNS',              $totalPns,            $pctPns,     'teal',      'user'],
-            ['P3K',              $totalP3k,            $pctP3k,     'violet',    'monitor'],
-            ['P3K Paruh Waktu',  $totalP3kParuhWaktu,  $pctP3kParuh, 'champagne', 'clock'],
-            ['CPNS',             $totalCpns,           $pctCpns,    'warning',   'academic-cap'],
-            ['Kontrak',          $totalKontrak,        $pctKontrak, 'gold',      'file-text'],
-            ['Tetap',            $totalTetap,          $pctTetap,   'success',   'shield-check'],
-            ['Orientasi',        $totalOrientasi,      $pctOrientasi, 'muted',   'exclamation-circle'],
-            ['Medis',            $totalMedis,          $pctMedis,   'rose',      'activity'],
-            ['Non Medis',        $totalNonMedis,       $pctNonMedis, 'sky',      'user-minus'],
-        ];
-    @endphp
-    <div class="pc-kpi-grid pc-kpi-grid--5">
-        @foreach ($statCards as $idx => [$label, $nilai, $pct, $warna, $ikon])
-            <x-portal.kpi-card size="sm" :label="$label" :icon="$ikon" :color="$warna"
-                :count="$nilai ?? 0" unit="Orang" :sub="$idx === 0 ? '100% dari keseluruhan' : $pct . '% dari total'" :i="$idx">
-                <div class="pc-bar pc-bar--kartu" style="--bar: var(--k); --w: {{ min((int) $pct, 100) }}%"><span></span></div>
-            </x-portal.kpi-card>
-        @endforeach
-    </div>
+    {{-- ═══ KOMPOSISI PEGAWAI ═══ --}}
+    <x-portal.sdm-komposisi :total="$totalPegawai" :aktif="$totalAktif"
+        :status="[
+            'PNS'             => [$totalPns, 'teal'],
+            'P3K'             => [$totalP3k, 'violet'],
+            'P3K Paruh Waktu' => [$totalP3kParuhWaktu, 'champagne'],
+            'CPNS'            => [$totalCpns, 'warning'],
+            'Kontrak'         => [$totalKontrak, 'gold'],
+            'Tetap'           => [$totalTetap, 'success'],
+            'Orientasi'       => [$totalOrientasi, 'text-low'],
+        ]"
+        :jenis="['Medis' => [$totalMedis, 'rose'], 'Non Medis' => [$totalNonMedis, 'sky']]" />
 
     {{-- ═══ UNIT & JABATAN PERLU PERHATIAN ═══ --}}
     <div class="mon-section">
@@ -103,87 +91,8 @@
         </div>
     </div>
 
-    {{-- ═══ BEZETTING SDM (full width) ═══ --}}
-    @php
-        // Tile ringkasan bezetting: [label, nilai, warna angka+icon, nama icon]
-        $bezTiles = [
-            ['Total Jabatan',      $bezSummary['total'],           'var(--text-mid)', 'clipboard'],
-            ['Kekurangan',         $bezSummary['totalKurang'],     'var(--danger)',   'alert-triangle'],
-            ['Total Orang Kurang', $bezSummary['totalOrangKurang'], 'var(--rose)',    'users'],
-            ['Cukup',              $bezSummary['totalCukup'],      'var(--success)',  'check-circle'],
-            ['Surplus',            $bezSummary['totalLebih'],      'var(--teal)',     'trend-up'],
-        ];
-    @endphp
-    <x-portal.panel title="Bezetting SDM" :i="12">
-        <x-slot:actions><span class="bez-note">Cache diperbarui tiap 1 jam</span></x-slot:actions>
-
-        <div class="sdm-pad">
-            {{-- Summary tile --}}
-            <div class="pc-stat-grid">
-                @foreach ($bezTiles as [$label, $nilai, $warna, $ikon])
-                    <div class="pc-stat" style="--k: {{ $warna }}">
-                        <div class="pc-stat-head">
-                            <span class="pc-stat-label">{{ $label }}</span>
-                            <span class="pc-stat-icon"><x-icon :name="$ikon" width="14" height="14" /></span>
-                        </div>
-                        <div class="pc-stat-value" data-count-target="{{ $nilai }}" data-count-decimal="0">
-                            <span class="count-num">{{ $nilai }}</span>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-
-            {{-- Pill tabs --}}
-            <div class="bez-tabs" data-role="bez-tabs">
-                <div class="bez-tab-indicator" data-role="bez-tab-indicator"></div>
-                <button type="button" class="bez-tab t-kurang is-active" data-tone="red" onclick="bezSetTab('kurang', this)">
-                    Kekurangan <span class="cnt">{{ $bezSummary['totalKurang'] }}</span>
-                </button>
-                <button type="button" class="bez-tab t-cukup" data-tone="green" onclick="bezSetTab('cukup', this)">
-                    Cukup <span class="cnt">{{ $bezSummary['totalCukup'] }}</span>
-                </button>
-                <button type="button" class="bez-tab t-lebih" data-tone="blue" onclick="bezSetTab('lebih', this)">
-                    Surplus <span class="cnt">{{ $bezSummary['totalLebih'] }}</span>
-                </button>
-            </div>
-
-            {{-- Search + filter --}}
-            <div class="bez-search">
-                <div class="bez-search-input-wrap">
-                    <x-icon name="search" width="14" height="14" />
-                    <input type="text" id="bez-search" placeholder="Cari jabatan..." oninput="bezRender()">
-                </div>
-                <select id="bez-kat" onchange="bezRender()">
-                    <option value="">Semua Kategori</option>
-                    <option>Dokter</option>
-                    <option>Perawat</option>
-                    <option>Farmasi</option>
-                    <option>Medis Lainnya</option>
-                    <option>Lainnya</option>
-                </select>
-            </div>
-
-            {{-- Tabel full width (baris diisi sdm.js) --}}
-            <div class="bez-table-wrap">
-                <table class="bez-table">
-                    <thead>
-                        <tr>
-                            <th style="width:28px">#</th>
-                            <th>Jabatan</th>
-                            <th class="r" style="width:62px">Butuh</th>
-                            <th style="width:130px">Tersedia</th>
-                            <th class="c" style="width:60px">Delta</th>
-                        </tr>
-                    </thead>
-                    <tbody id="bez-tbody"></tbody>
-                </table>
-                <div class="bez-empty-state" id="bez-empty-state" style="display:none">
-                    <x-icon name="search" width="26" height="26" />
-                    <span>Tidak ada data yang cocok</span>
-                </div>
-            </div>
-        </div>
-    </x-portal.panel>
+    {{-- ═══ BEZETTING SDM ═══ --}}
+    <x-portal.sdm-bezetting :summary="$bezSummary" />
 
     {{-- ═══ BOTTOM ROW: BAR CHART + SHIFT ═══ --}}
     <div class="pc-grid-2">
@@ -308,23 +217,8 @@
         'prioritasUnit' => $prioritasUnit,
         'statusLabels'  => $statusLabels,
         'statusValues'  => $statusValues,
-        'bezetting'     => [
-            'kurang' => $bezSummary['kurang']->map(fn($r) => [
-                'jabatan' => $r->jabatan, 'kebutuhan' => $r->kebutuhan,
-                'tersedia' => $r->tersedia, 'delta' => $r->delta,
-                'pct' => $r->pct, 'kategori' => $r->kategori,
-            ])->values(),
-            'cukup' => $bezSummary['cukup']->map(fn($r) => [
-                'jabatan' => $r->jabatan, 'kebutuhan' => $r->kebutuhan,
-                'tersedia' => $r->tersedia, 'delta' => $r->delta,
-                'pct' => $r->pct, 'kategori' => $r->kategori,
-            ])->values(),
-            'lebih' => $bezSummary['lebih']->map(fn($r) => [
-                'jabatan' => $r->jabatan, 'kebutuhan' => $r->kebutuhan,
-                'tersedia' => $r->tersedia, 'delta' => $r->delta,
-                'pct' => $r->pct, 'kategori' => $r->kategori,
-            ])->values(),
-        ],
+        // Ketiga daftar bentuknya sama, cukup 1 kali mapping
+        'bezetting'     => collect($bezSummary)->only(['kurang', 'cukup', 'lebih']),
     ];
 @endphp
 <script>
