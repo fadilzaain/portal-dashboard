@@ -3,248 +3,91 @@
 @section('title', 'Klaim BPJS')
 
 @push('styles')
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-@vite('resources/css/portal/portal-navbar.css')
-@vite('resources/css/portal/klaimbpjs.css')
+    @vite(['resources/css/portal/portal-navbar.css', 'resources/css/portal/klaimbpjs.css'])
 @endpush
 
 @section('content')
+<div class="bpjs-wrap">
 
-<x-portal.navbar title="Klaim BPJS">
-    <div class="bpjs-filter-pill fade-up">
-        <div class="bpjs-period-toggle">
-            <button class="period-btn active" data-label="per Minggu" onclick="setPeriod(this,'weekly')">Mingguan</button>
-            <button class="period-btn"        data-label="per Bulan"  onclick="setPeriod(this,'monthly')">Bulanan</button>
-            <button class="period-btn"        data-label="per Tahun"  onclick="setPeriod(this,'yearly')">Tahunan</button>
-        </div>
-        <div class="bpjs-filter-divider"></div>
-        <div class="bpjs-daterange">
-            <input type="date" id="date-from" class="date-input">
-            <span class="bpjs-daterange-sep">–</span>
-            <input type="date" id="date-to" class="date-input">
-        </div>
-        <button class="filter-apply-btn" onclick="applyCustomRange()">Filter</button>
-    </div>
-</x-portal.navbar>
-
-{{-- ══════════════════════════════════════════
-     GRAFIK 1 — RAWAT INAP
-══════════════════════════════════════════ --}}
-<div class="chart-card fade-up fade-up-1" id="card-rinap">
-    <div class="chart-loading" id="loading-rinap"><div class="spinner"></div></div>
-    <div class="chart-error"   id="error-rinap">
-        <div class="chart-error-icon">⚠</div>
-        <div class="chart-error-text">Gagal memuat data Rawat Inap</div>
-    </div>
-    <div class="chart-card-header">
-        <div>
-            <div class="chart-card-title">
-                <span class="chart-title-dot" style="background:var(--teal);box-shadow:0 0 8px var(--accent-glow)"></span>
-                Rawat Inap (RINAP)
-                <span class="period-badge" id="label-rinap">per Minggu</span>
+    <x-portal.navbar title="Portal Klaim BPJS">
+        <div class="bpjs-filter">
+            <div class="bpjs-periode">
+                @foreach (['weekly' => ['Mingguan', '7 hari terakhir'], 'monthly' => ['Bulanan', 'Bulan ini'], 'yearly' => ['Tahunan', 'Tahun ini']] as $key => [$teks, $label])
+                    <button type="button" class="period-btn {{ $loop->first ? 'active' : '' }}" data-label="{{ $label }}" onclick="setPeriod(this,'{{ $key }}')">{{ $teks }}</button>
+                @endforeach
             </div>
-            <div class="chart-card-sub">Jumlah kasus &amp; nominal terbayar per periode</div>
+            <input type="date" id="date-from" aria-label="Dari tanggal">
+            <input type="date" id="date-to" aria-label="Sampai tanggal">
+            <button type="button" class="bpjs-terapkan" onclick="applyCustomRange()">Terapkan</button>
         </div>
-        <div class="chart-legend">
-            <div class="legend-item"><span class="legend-dot" style="background:rgba(20,184,166,.8)"></span>Pengajuan</div>
-            <div class="legend-item"><span class="legend-dot" style="background:rgba(34,197,94,.8)"></span>Terbayar</div>
-            <div class="legend-item"><span class="legend-line" style="background:#f59e0b"></span>Nominal (Rp)</div>
-        </div>
-    </div>
-    <div class="chart-canvas-wrap">
-        <canvas id="chart-rinap"></canvas>
-    </div>
-</div>
+    </x-portal.navbar>
 
-{{-- ══════════════════════════════════════════
-     GRAFIK 2 — RAWAT JALAN
-══════════════════════════════════════════ --}}
-<div class="chart-card fade-up fade-up-2" id="card-rjalan">
-    <div class="chart-loading" id="loading-rjalan"><div class="spinner"></div></div>
-    <div class="chart-error"   id="error-rjalan">
-        <div class="chart-error-icon">⚠</div>
-        <div class="chart-error-text">Gagal memuat data Rawat Jalan</div>
-    </div>
-    <div class="chart-card-header">
-        <div>
-            <div class="chart-card-title">
-                <span class="chart-title-dot" style="background:var(--indigo);box-shadow:0 0 8px rgba(99,102,241,.3)"></span>
-                Rawat Jalan (RJALAN)
-                <span class="period-badge" id="label-rjalan">per Minggu</span>
-            </div>
-            <div class="chart-card-sub">Jumlah kasus &amp; nominal terbayar per periode</div>
-        </div>
-        <div class="chart-legend">
-            <div class="legend-item"><span class="legend-dot" style="background:rgba(99,102,241,.8)"></span>Pengajuan</div>
-            <div class="legend-item"><span class="legend-dot" style="background:rgba(59,130,246,.8)"></span>Terbayar</div>
-            <div class="legend-item"><span class="legend-line" style="background:#f59e0b"></span>Nominal (Rp)</div>
-        </div>
-    </div>
-    <div class="chart-canvas-wrap">
-        <canvas id="chart-rjalan"></canvas>
-    </div>
-</div>
-
-{{-- ══════════════════════════════════════════
-     BARIS BAWAH: Komposisi + Summary
-══════════════════════════════════════════ --}}
-<div class="bottom-row fade-up fade-up-3">
-
-{{-- Summary Nominal --}}
-    <div class="summary-card fade-up fade-up-4">
-        <div class="summary-title">Ringkasan Nominal</div>
-        <div class="summary-rows">
-
-            <!-- {{-- Total Pengajuan --}}
-            <div class="summary-row">
-                <div class="summary-row-left">
-                    <div class="summary-row-icon" style="background:rgba(20,184,166,.12);color:var(--teal)">
-                        <x-icon name="document-text" width="13" height="13" stroke-width="2.2" />
-                    </div>
-                    <div class="summary-row-label">Total Pengajuan</div>
-                </div>
+    {{-- Ringkasan nominal (angka diisi klaimbpjs.js) --}}
+    <x-portal.panel title="Ringkasan Nominal" :i="0">
+        {{-- 2 kelompok, kolom sejajar: status | jumlah kasus | nominal | perubahan --}}
+        <div class="bpjs-ringkas">
+            @foreach ([
+                'Per layanan' => ['rinap' => ['Rawat Inap', 'teal'], 'rjalan' => ['Rawat Jalan', 'violet']],
+                'Per status'  => ['terbayar' => ['Terbayar', 'success'], 'pending' => ['Pending', 'warning'], 'tidaklayak' => ['Tidak Layak', 'danger']],
+            ] as $grup => $item)
                 <div>
-                    <div class="summary-row-val" id="sum-pengajuan-rp">Rp –</div>
-                    <div class="summary-row-sub" id="sum-pengajuan-kasus">– kasus</div>
-                    <div id="sum-pengajuan-delta"></div>
+                    <h3>{{ $grup }}</h3>
+                    @foreach ($item as $key => [$label, $warna])
+                        <div class="bpjs-baris" style="--k: var(--{{ $warna }})">
+                            <span class="bpjs-label">{{ $label }}</span>
+                            <span class="bpjs-kasus" id="sum-{{ $key }}-kasus">– kasus</span>
+                            <strong id="sum-{{ $key }}-rp">Rp –</strong>
+                            <span class="bpjs-delta" id="sum-{{ $key }}-delta"></span>
+                        </div>
+                    @endforeach
                 </div>
-            </div> -->
-
-            {{-- Rawat Inap --}}
-            <div class="summary-row">
-                <div class="summary-row-left">
-                    <div class="summary-row-icon" style="background:rgba(20,184,166,.12);color:var(--teal)">
-                        <x-icon name="home" width="13" height="13" stroke-width="2.2" />
-                    </div>
-                    <div class="summary-row-label">Rawat Inap</div>
-                </div>
-                <div>
-                    <div class="summary-row-val" id="sum-rinap-rp">Rp –</div>
-                    <div class="summary-row-sub" id="sum-rinap-kasus">– kasus</div>
-                    <div id="sum-rinap-delta"></div>
-                </div>
-            </div>
-
-            {{-- Rawat Jalan --}}
-            <div class="summary-row">
-                <div class="summary-row-left">
-                    <div class="summary-row-icon" style="background:rgba(99,102,241,.12);color:var(--indigo)">
-                        <x-icon name="user" width="13" height="13" stroke-width="2.2" />
-                    </div>
-                    <div class="summary-row-label">Rawat Jalan</div>
-                </div>
-                <div>
-                    <div class="summary-row-val" id="sum-rjalan-rp">Rp –</div>
-                    <div class="summary-row-sub" id="sum-rjalan-kasus">– kasus</div>
-                    <div id="sum-rjalan-delta"></div>
-                </div>
-            </div>
-
-            {{-- Terbayar --}}
-            <div class="summary-row">
-                <div class="summary-row-left">
-                    <div class="summary-row-icon" style="background:rgba(34,197,94,.12);color:var(--green)">
-                        <x-icon name="check-circle" width="13" height="13" stroke-width="2.2" />
-                    </div>
-                    <div class="summary-row-label">Terbayar</div>
-                </div>
-                <div>
-                    <div class="summary-row-val" id="sum-terbayar-rp"   style="color:var(--green)">Rp –</div>
-                    <div class="summary-row-sub" id="sum-terbayar-kasus">– kasus</div>
-                    <div id="sum-terbayar-delta"></div>
-                </div>
-            </div>
-
-            {{-- Pending --}}
-            <div class="summary-row">
-                <div class="summary-row-left">
-                    <div class="summary-row-icon" style="background:rgba(245,158,11,.12);color:var(--amber)">
-                        <x-icon name="clock" width="13" height="13" stroke-width="2.2" />
-                    </div>
-                    <div class="summary-row-label">Pending</div>
-                </div>
-                <div>
-                    <div class="summary-row-val" id="sum-pending-rp"    style="color:var(--amber)">Rp –</div>
-                    <div class="summary-row-sub" id="sum-pending-kasus">– kasus</div>
-                    <div id="sum-pending-delta"></div>
-                </div>
-            </div>
-
-            {{-- Tidak Layak --}}
-            <div class="summary-row">
-                <div class="summary-row-left">
-                    <div class="summary-row-icon" style="background:rgba(239,68,68,.12);color:var(--red)">
-                        <x-icon name="x-circle" width="13" height="13" stroke-width="2.2" />
-                    </div>
-                    <div class="summary-row-label">Tidak Layak</div>
-                </div>
-                <div>
-                    <div class="summary-row-val" id="sum-tidaklayak-rp" style="color:var(--red)">Rp –</div>
-                    <div class="summary-row-sub" id="sum-tidaklayak-kasus">– kasus</div>
-                    <div id="sum-tidaklayak-delta"></div>
-                </div>
-            </div>
+            @endforeach
         </div>
+    </x-portal.panel>
+
+    {{-- Grafik rawat inap & rawat jalan --}}
+    <div class="pc-grid-2">
+        @foreach (['rinap' => 'Rawat Inap', 'rjalan' => 'Rawat Jalan'] as $key => $judul)
+            <x-portal.panel :title="$judul" subtitle="Jumlah kasus dan nominal terbayar" :i="$loop->iteration">
+                <x-slot:actions><span class="pc-panel-meta" id="label-{{ $key }}">Memuat periode…</span></x-slot:actions>
+                <div class="chart-loading" id="loading-{{ $key }}">Memuat data…</div>
+                <div class="chart-loading chart-error" id="error-{{ $key }}">Gagal memuat data {{ $judul }}. Coba muat ulang halaman.</div>
+                <div class="pc-panel-body">
+                    <div class="bpjs-legend">
+                        <span style="--k: {{ $key === 'rinap' ? '#14b8a6' : '#6366f1' }}">Pengajuan</span>
+                        <span style="--k: {{ $key === 'rinap' ? '#22c55e' : '#3b82f6' }}">Terbayar</span>
+                        <span style="--k: #f59e0b">Nominal (Rp)</span>
+                    </div>
+                    <div class="bpjs-canvas"><canvas id="chart-{{ $key }}"></canvas></div>
+                </div>
+            </x-portal.panel>
+        @endforeach
     </div>
 
-    {{-- Komposisi Status --}}
-    <div class="komposisi-card">
-        <div class="chart-card-header">
-            <div>
-                <div class="chart-card-title">
-                    <span class="chart-title-dot" style="background:var(--indigo);box-shadow:0 0 8px rgba(99,102,241,.3)"></span>
-                    Komposisi Status Klaim
-                    <span class="period-badge" id="label-komposisi">per Minggu</span>
-                </div>
-                <div class="chart-card-sub">Proporsi status seluruh klaim periode ini</div>
-            </div>
-        </div>
-        <div class="donut-wrap">
-            <div class="donut-canvas-wrap">
+    {{-- Komposisi status --}}
+    <x-portal.panel title="Komposisi Status Klaim" subtitle="Seluruh klaim pada periode ini" :i="3">
+        <x-slot:actions><span class="pc-panel-meta" id="label-komposisi">Memuat periode…</span></x-slot:actions>
+        <div class="bpjs-komposisi">
+            <div class="bpjs-donut">
                 <canvas id="donutChart" width="180" height="180"></canvas>
-                <div class="donut-center">
-                    <div class="donut-center-num"   id="donut-total">–</div>
-                    <div class="donut-center-label">Total</div>
-                </div>
+                <div class="bpjs-donut-tengah"><strong id="donut-total">–</strong><small>Total klaim</small></div>
             </div>
-            <div class="legend-list">
-                <div class="legend-row">
-                    <span class="legend-name"><span class="legend-dot" style="background:#22c55e"></span>Terbayar</span>
-                    <span>
-                        <span class="legend-val" id="leg-terbayar">–</span>
-                        <span class="legend-pct" id="pct-terbayar"></span>
-                    </span>
-                </div>
-                <div class="legend-row">
-                    <span class="legend-name"><span class="legend-dot" style="background:#f59e0b"></span>Pending</span>
-                    <span>
-                        <span class="legend-val" id="leg-pending">–</span>
-                        <span class="legend-pct" id="pct-pending"></span>
-                    </span>
-                </div>
-                <div class="legend-row">
-                    <span class="legend-name"><span class="legend-dot" style="background:#ef4444"></span>Tidak Layak</span>
-                    <span>
-                        <span class="legend-val" id="leg-tidaklayak">–</span>
-                        <span class="legend-pct" id="pct-tidaklayak"></span>
-                    </span>
-                </div>
-                <div class="legend-row">
-                    <span class="legend-name"><span class="legend-dot" style="background:#6366f1"></span>Diproses</span>
-                    <span>
-                        <span class="legend-val" id="leg-diproses">–</span>
-                        <span class="legend-pct" id="pct-diproses"></span>
-                    </span>
-                </div>
-            </div>
+            <ul class="bpjs-status">
+                @foreach (['terbayar' => ['Terbayar', '#22c55e'], 'pending' => ['Pending', '#f59e0b'], 'tidaklayak' => ['Tidak Layak', '#ef4444'], 'diproses' => ['Diproses', '#6366f1']] as $key => [$label, $hex])
+                    <li style="--k: {{ $hex }}">
+                        <span>{{ $label }}</span>
+                        <strong id="leg-{{ $key }}">–</strong>
+                        <small id="pct-{{ $key }}"></small>
+                    </li>
+                @endforeach
+            </ul>
         </div>
-    </div>
+    </x-portal.panel>
 
 </div>
-
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-@vite('resources/js/portal/klaimbpjs.js')
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    @vite('resources/js/portal/klaimbpjs.js')
 @endpush

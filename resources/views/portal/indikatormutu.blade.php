@@ -1,192 +1,81 @@
-{{-- ============================================================
-     resources/views/portal/indikatormutu.blade.php
-     ============================================================ --}}
+{{-- resources/views/portal/indikatormutu.blade.php --}}
 @extends('layouts.app')
 @section('title', 'Indikator Mutu')
 
 @push('styles')
-    @vite('resources/css/portal/indikator-mutu.css')
+    @vite(['resources/css/portal/portal-navbar.css', 'resources/css/portal/indikator-mutu.css'])
 @endpush
 
 @section('content')
-<div style="min-height:100vh;background:var(--n950);padding:1.5rem;font-family:'DM Sans',sans-serif;">
+<div class="im-wrap">
 
-    {{-- Page Header --}}
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;">
-        <div style="display:flex;align-items:center;gap:.75rem;">
-            <div style="background:rgba(56,189,248,.15);border-radius:10px;padding:.6rem;display:flex;">
-                <x-icon name="document-text" width="22" height="22" stroke="var(--ab)" />
-            </div>
-            <div>
-                <div style="font-size:1.5rem;font-weight:800;color:var(--tp);letter-spacing:-.3px;">Dashboard Indikator Mutu</div>
-                <div style="font-size:.82rem;color:var(--tm);margin-top:.1rem;">Monitoring capaian PMKP nasional dan prioritas rumah sakit</div>
-            </div>
+    {{-- Navbar bersama + filter (langsung diterapkan saat diganti) --}}
+    <x-portal.navbar title="Portal Indikator Mutu">
+        <div class="im-filter">
+            <select id="filter-triwulan" aria-label="Triwulan">
+                @foreach ([1 => 'Triwulan I', 2 => 'Triwulan II', 3 => 'Triwulan III', 4 => 'Triwulan IV'] as $v => $lbl)
+                    <option value="{{ $v }}" @selected($v == ($filters['triwulan'] ?? 1))>{{ $lbl }}</option>
+                @endforeach
+            </select>
+            <select id="filter-tahun" aria-label="Tahun">
+                @foreach ($tahunList as $t)
+                    <option value="{{ $t }}" @selected($t == $filters['tahun'])>{{ $t }}</option>
+                @endforeach
+            </select>
         </div>
-        <a href="{{ url('dashboard') }}" style="background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);color:var(--ab);border-radius:8px;padding:.4rem .9rem;font-size:.8rem;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:.4rem;">
-            <x-icon name="home" width="13" height="13" />
-            Home
-        </a>
+    </x-portal.navbar>
+
+    {{-- Ringkasan --}}
+    <div class="pc-kpi-grid">
+        <x-portal.kpi-card id="meta-total"    label="Total Indikator" value="–" icon="clipboard"      color="sky"     :i="0" />
+        <x-portal.kpi-card id="meta-tercapai" label="Tercapai"        value="–" icon="check-circle"   color="success" :i="1" />
+        <x-portal.kpi-card id="meta-belum"    label="Belum Tercapai"  value="–" icon="alert-triangle" color="danger"  :i="2" />
+        <x-portal.kpi-card id="meta-persen"   label="Persentase Tercapai" value="–" icon="trend-up"   color="violet"  :i="3" />
     </div>
 
-    {{-- Summary Cards --}}
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;">
-        @foreach([['meta-total','var(--ab)','TOTAL INDIKATOR'],['meta-tercapai','var(--ag)','TERCAPAI'],['meta-belum','var(--ar)','BELUM TERCAPAI']] as [$id,$color,$label])
-        <div class="summary-card">
-            <div class="summary-label" style="color:{{ $color }};">{{ $label }}</div>
-            <div id="{{ $id }}" class="summary-value" style="color:{{ $color }};">–</div>
-        </div>
+    {{-- Grafik angka kematian --}}
+    <div class="pc-grid-2 im-grafik">
+        @foreach ([['gdr', 'Gross Death Rate (GDR)'], ['ndr', 'Net Death Rate (NDR)']] as $n => [$key, $judul])
+            <x-portal.panel :title="$judul" :i="4 + $n">
+                <div class="pc-panel-body">
+                    <div class="im-canvas"><canvas id="grafik-{{ $key }}"></canvas></div>
+                    <p class="im-insight" id="insight-{{ $key }}">Memuat data…</p>
+                </div>
+            </x-portal.panel>
         @endforeach
-        <div class="summary-card">
-            <div class="summary-label" style="color:#818cf8;">PERIODE</div>
-            <div id="meta-periode" style="font-size:.9rem;font-weight:700;color:var(--tp);margin-top:.25rem;">–</div>
-        </div>
     </div>
 
-    {{-- Charts --}}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
-
-        {{-- GDR --}}
-        <div class="chart-wrap">
-            <div class="chart-header">
-                <div class="chart-title">
-                    <x-icon name="trend-up" width="15" height="15" stroke="var(--ab)" />
-                    Gross Death rate (GDR)
-                </div>
-                <div class="tw-tabs" id="tw-tabs-grafik">
-                    @foreach([1,2,3,4] as $tw)
-                    <button class="tw-tab{{ $tw==1?' active':'' }}" data-tw="{{ $tw }}" onclick="switchTw('grafik',{{ $tw }})">TW {{ ['I','II','III','IV'][$tw-1] }}</button>
-                    @endforeach
-                </div>
-            </div>
-            <div style="padding:1rem 1.25rem;">
-                <div style="position:relative;height:300px;"><canvas id="grafikIndikator"></canvas></div>
-                <div class="chart-legend">
-                    <div class="chart-legend-item"><span class="legend-line" style="background:var(--ab);"></span>Capaian (%)</div>
-                    <div class="chart-legend-item"><span class="legend-dashed" style="border-top:2px dashed var(--ag);"></span>Target rata-rata</div>
-                </div>
-            </div>
-            <div class="insight-bar insight-capaian">
-                <x-icon name="trend-up" width="13" height="13" stroke="var(--ab)" />
-                <span id="insight-capaian-text">Memuat insight…</span>
-            </div>
-        </div>
-
-        {{-- NDR --}}
-        <div class="chart-wrap">
-            <div class="chart-header">
-                <div class="chart-title">
-                    <x-icon name="heart" width="15" height="15" stroke="var(--ar)" />
-                    Net Death Rate (NDR)
-                </div>
-                <div class="tw-tabs" id="tw-tabs-ndr">
-                    @foreach([1,2,3,4] as $tw)
-                    <button class="tw-tab{{ $tw==1?' active':'' }}" data-tw="{{ $tw }}" onclick="switchTw('ndr',{{ $tw }})">TW {{ ['I','II','III','IV'][$tw-1] }}</button>
-                    @endforeach
-                </div>
-            </div>
-            <div style="padding:1rem 1.25rem;">
-                <div style="position:relative;height:300px;"><canvas id="grafikNDR"></canvas></div>
-                <div class="chart-legend">
-                    <div class="chart-legend-item"><span class="legend-line" style="background:var(--ar);"></span>Total RS</div>
-                    <div class="chart-legend-item"><span class="legend-dashed" style="border-top:2px dashed var(--aa);"></span>Target (&lt;1.5‰)</div>
-                </div>
-            </div>
-            <div style="padding:.5rem 1.25rem;border-top:1px solid rgba(56,189,248,.08);">
-                <div style="font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:var(--tm);margin-bottom:.4rem;">Tampilkan ruangan:</div>
-                <!-- <div id="ndr-ruangan-toggles" style="display:flex;flex-wrap:wrap;gap:.4rem;"></div> -->
-            </div>
-            <div class="insight-bar insight-ndr">
-                <x-icon name="heart" width="13" height="13" stroke="var(--ar)" />
-                <span id="insight-ndr-text">Memuat insight…</span>
-            </div>
-        </div>
-
-    </div>
-
-    {{-- Filter Bar --}}
-    <div class="filter-bar" style="margin-bottom:1.5rem;">
-        <div style="font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ab);margin-bottom:.85rem;display:flex;align-items:center;gap:.4rem;">
-            <x-icon name="funnel" width="14" height="14" />
-            Filter Data Tabel
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;" class="filter-grid">
-            <div style="min-width:140px;flex:1;">
-                <label class="filter-label">Jenis Mutu</label>
-                <select id="filter-jenis" class="filter-select">
-                    <option value="">Semua</option>
+    {{-- Tabel capaian --}}
+    <x-portal.panel title="Capaian Indikator Mutu" :i="6">
+        <x-slot:actions>
+            <div class="im-filter">
+                <input type="search" id="filter-cari" placeholder="Cari indikator..." aria-label="Cari indikator">
+                <select id="filter-jenis" aria-label="Jenis mutu">
+                    <option value="">Semua jenis</option>
                     <option value="nasional">Nasional</option>
                     <option value="prioritas">Prioritas</option>
                 </select>
             </div>
-            <div style="min-width:140px;flex:1;">
-                <label class="filter-label">Triwulan</label>
-                <select id="filter-triwulan" class="filter-select" onchange="syncTwTabs(this.value)">
-                    @foreach([1=>'Triwulan I (Jan–Mar)',2=>'Triwulan II (Apr–Jun)',3=>'Triwulan III (Jul–Sep)',4=>'Triwulan IV (Okt–Des)'] as $v=>$lbl)
-                    <option value="{{ $v }}">{{ $lbl }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div style="min-width:120px;flex:1;">
-                <label class="filter-label">Tahun</label>
-                <select id="filter-tahun" class="filter-select">
-                    @foreach($tahunList as $t)
-                    <option value="{{ $t }}" {{ $t==$filters['tahun']?'selected':'' }}>{{ $t }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div style="display:flex;gap:.5rem;">
-                <button class="btn-filter" onclick="loadAll()">
-                    <x-icon name="search" width="14" height="14" />
-                    Tampilkan
-                </button>
-                <button class="btn-reset" onclick="resetFilter()">Reset</button>
-            </div>
+        </x-slot:actions>
+        <div class="im-scroll">
+            <table class="im-table">
+                <thead><tr id="thead-row"></tr></thead>
+                <tbody id="tbody-indikator"><tr><td class="im-pesan">Memuat data…</td></tr></tbody>
+            </table>
         </div>
-    </div>
-
-    {{-- Tabel --}}
-    <div style="position:relative;margin-bottom:1.5rem;">
-        <div class="loading-overlay" id="loading-tabel">
-            <div class="spinner"></div>
-            <span style="font-size:.8rem;color:var(--tm);">Memuat data…</span>
-        </div>
-        <div class="im-table-wrapper">
-            <div class="im-table-header">
-                <h2>
-                    <x-icon name="clipboard" width="15" height="15" style="color:var(--ab)" />
-                    Data Capaian Indikator Mutu
-                </h2>
-                <span id="periode-label" style="background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);color:var(--ab);border-radius:6px;padding:.2rem .65rem;font-size:.73rem;font-weight:600;"></span>
-            </div>
-            <div class="table-scroll">
-                <table class="im-table" id="tabel-indikator">
-                    <thead>
-                        <tr id="thead-row">
-                            <th style="min-width:280px;text-align:left;">Indikator</th>
-                            <th>Target</th><th>Bulan 1</th><th>Bulan 2</th><th>Bulan 3</th><th>Triwulan</th><th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbody-indikator">
-                        <tr><td colspan="7" style="text-align:center;color:var(--tm);padding:2.5rem;">Klik <strong style="color:var(--ab)">Tampilkan</strong> untuk memuat data indikator mutu</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+    </x-portal.panel>
 
 </div>
 @endsection
 
 @push('scripts')
-    {{-- Inject config PHP → JS, HARUS sebelum vite script --}}
     <script>
-       window.IM_CONFIG = {
-        routes: {
-            data:   "{{ route('portal.indikatormutu.data') }}",
-            gdrndr: "{{ route('portal.indikatormutu.gdrndr') }}"
-        },
-        filters: @json($filters)
-    };
+        window.IM_CONFIG = {
+            routes: {
+                data:   "{{ route('portal.indikatormutu.data') }}",
+                gdrndr: "{{ route('portal.indikatormutu.gdrndr') }}"
+            }
+        };
     </script>
     @vite('resources/js/portal/indikator-mutu.js')
 @endpush

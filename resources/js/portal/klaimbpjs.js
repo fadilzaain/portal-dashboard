@@ -22,6 +22,11 @@ let reloadTimer   = null;
 const fmtRp  = n => (n == null || isNaN(n)) ? 'Rp –' : 'Rp ' + Number(n).toLocaleString('id-ID');
 const fmtNum = n => (n == null || isNaN(n)) ? '–'    : Number(n).toLocaleString('id-ID');
 const $      = id => document.getElementById(id);
+// Contoh hasil: "1 Des 2026 – 23 Des 2026"
+const tanggal = iso => new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+const rentang = (dari, sampai) => `${tanggal(dari)} – ${tanggal(sampai)}`;
+// Ambil warna dari token tema biar grafik kebaca di mode terang & gelap
+const warnaTema = nama => getComputedStyle(document.documentElement).getPropertyValue(nama).trim();
 
 function setLoading(key, show) {
     $('loading-' + key)?.classList.toggle('show', show);
@@ -65,7 +70,7 @@ function applyCustomRange() {
     document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
     currentPeriod = 'custom';
 
-    const label = `${f} → ${t}`;
+    const label = rentang(f, t);
     ['label-rinap', 'label-rjalan', 'label-komposisi'].forEach(id => $(id).textContent = label);
 
     loadAll();
@@ -154,7 +159,7 @@ function makeComboChart(canvasId, data, colors) {
                     borderColor: 'rgba(255,255,255,.1)',
                     borderWidth: 1,
                     titleFont: { family: 'Sora',    size: 12, weight: '700' },
-                    bodyFont:  { family: 'DM Mono', size: 11 },
+                    bodyFont:  { size: 11 },
                     padding: 12,
                     cornerRadius: 10,
                     callbacks: {
@@ -168,12 +173,12 @@ function makeComboChart(canvasId, data, colors) {
             scales: {
                 x: {
                     grid: { display: false },
-                    ticks: { font: { family: 'DM Mono', size: 10 }, color: '#475569' },
-                    border: { color: 'rgba(255,255,255,.06)' }
+                    ticks: { font: { size: 10 }, color: warnaTema('--text-mid') },
+                    border: { color: warnaTema('--border') }
                 },
                 y: {
-                    grid: { color: 'rgba(255,255,255,.04)', drawBorder: false },
-                    ticks: { font: { family: 'DM Mono', size: 10 }, color: '#475569' },
+                    grid: { color: warnaTema('--border'), drawBorder: false },
+                    ticks: { font: { size: 10 }, color: warnaTema('--text-mid') },
                     border: { dash: [4,4], color: 'transparent' },
                     beginAtZero: true
                 },
@@ -182,7 +187,7 @@ function makeComboChart(canvasId, data, colors) {
                     position: 'right',
                     grid: { display: false },
                     ticks: {
-                        font: { family: 'DM Mono', size: 10 },
+                        font: { size: 10 },
                         color: '#f59e0b',
                         callback: v => {
                             if (v >= 1e9) return (v / 1e9).toFixed(1) + 'M';
@@ -234,20 +239,10 @@ async function loadCharts(params) {
         setError('rinap',  true);
         setError('rjalan', true);
 
-        // Fallback dummy — agar halaman tidak kosong
-        const dummy = {
-            labels:          ['Sen','Sel','Rab','Kam','Jum','Sab','Min'],
-            pengajuan:       [40, 32, 55, 48, 60, 43, 38],
-            terbayar_count:  [30, 25, 42, 38, 50, 35, 28],
-            nominal:         [320e6, 260e6, 430e6, 380e6, 500e6, 350e6, 280e6]
-        };
+        // Jangan tampilkan angka contoh: grafik dikosongkan, pesan error yang tampil
         if (chartRinap)  chartRinap.destroy();
         if (chartRjalan) chartRjalan.destroy();
-        chartRinap  = makeComboChart('chart-rinap',  dummy, { pengajuan:'rgba(20,184,166,.65)', terbayar:'rgba(34,197,94,.65)' });
-        chartRjalan = makeComboChart('chart-rjalan',
-            { ...dummy, pengajuan:[25,20,35,28,40,30,22], terbayar_count:[18,14,28,22,32,24,16] },
-            { pengajuan:'rgba(99,102,241,.65)', terbayar:'rgba(59,130,246,.65)' }
-        );
+        chartRinap = chartRjalan = null;
 
         return null; // gagal fetch — loadSummary bakal skip bagian rinap/rjalan
 
@@ -301,7 +296,7 @@ function renderDonut(s) {
                     borderColor: 'rgba(255,255,255,.1)',
                     borderWidth: 1,
                     titleFont: { family: 'Sora',    size: 12, weight: '700' },
-                    bodyFont:  { family: 'DM Mono', size: 11 },
+                    bodyFont:  { size: 11 },
                     cornerRadius: 10,
                     padding: 10
                 }
@@ -374,7 +369,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         $('date-to').value   = dateTo;
 
         document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
-        const label = `${dateFrom} → ${dateTo}`;
+        const label = rentang(dateFrom, dateTo);
         ['label-rinap', 'label-rjalan', 'label-komposisi'].forEach(id => $(id).textContent = label);
 
     } catch {
@@ -396,3 +391,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ══════════════════════════════════════════════
 window.setPeriod        = setPeriod;
 window.applyCustomRange = applyCustomRange;
+
+// Gambar ulang grafik saat mode terang/gelap diganti
+new MutationObserver(() => loadAll()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

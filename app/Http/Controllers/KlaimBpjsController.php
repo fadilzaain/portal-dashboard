@@ -175,11 +175,12 @@ class KlaimBpjsController extends Controller
      */
     private function labelFormat(string $period): \Closure
     {
-        return match ($period) {
-            'weekly' => fn($d) => Carbon::parse($d)->translatedFormat('D, d M'),
-            'yearly' => fn($d) => Carbon::parse($d . '-01')->translatedFormat('M Y'),
-            default  => fn($d) => Carbon::parse($d)->translatedFormat('d M'),
-        };
+        // Label 2 baris (array = baris baru di Chart.js), nama hari/bulan bahasa Indonesia
+        $tgl = fn($d) => Carbon::parse($d)->locale('id');
+
+        return $period === 'yearly'
+            ? fn($d) => [$tgl($d . '-01')->translatedFormat('F'), $tgl($d . '-01')->translatedFormat('Y')]
+            : fn($d) => [$tgl($d)->translatedFormat('l'), $tgl($d)->translatedFormat('j M Y')];
     }
 
     // ══════════════════════════════════════════════════════════════
