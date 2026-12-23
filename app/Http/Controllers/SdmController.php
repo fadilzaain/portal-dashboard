@@ -45,13 +45,9 @@ class SdmController extends Controller
             'totalMedis'         => $sdm['totalMedis'],
             'totalNonMedis'      => $sdm['totalNonMedis'],
 
-            // Chart
-            'statusLabels' => $sdm['statusLabels'],
-            'statusValues' => $sdm['statusValues'],
 
             // Shift
             'shiftSummary' => $sdm['shiftSummary'],
-            'shiftTimes'   => $sdm['shiftTimes'],
 
             // Bezetting
             'bezSummary'   => $bezSummary,

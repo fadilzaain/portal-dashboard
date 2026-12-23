@@ -177,32 +177,6 @@
 /* Dipakai render JS tabel Bezetting (renderBezTable() di sdm.js) */
 
 
-/* ── Shift Hari Ini ── */
-.shift-list { display: flex; flex-direction: column; gap: 12px; }
-.shift-item {
-    display: flex; align-items: stretch;
-    border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
-    transition: border-color .25s ease, transform .35s var(--ease-sb);
-}
-.shift-item:hover { border-color: var(--border-hi); transform: translateY(-1px); }
-.shift-side { flex: 0 0 90px; display: flex; flex-direction: column; justify-content: center; padding: 14px 12px; }
-.shift-side.pagi  { background: var(--warning-dim); }
-.shift-side.siang { background: var(--gold-dim); }
-.shift-side.malam { background: var(--sky-dim); }
-.shift-name { margin-bottom: 3px; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; line-height: 1; }
-.shift-side.pagi  .shift-name { color: var(--warning); }
-.shift-side.siang .shift-name { color: var(--gold); }
-.shift-side.malam .shift-name { color: var(--sky); }
-.shift-detail { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; padding: 12px 14px; background: var(--wash-1); }
-.shift-prof-row  { display: flex; align-items: center; justify-content: space-between; }
-.shift-prof-name { font-size: .68rem; color: var(--text-mid); }
-.shift-prof-val  { font-size: .76rem; font-weight: 700; color: var(--text-hi); font-variant-numeric: tabular-nums; }
-.shift-total-bubble { flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; background: var(--wash-2); }
-.stb-val { font-size: 1.25rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.stb-val.pagi  { color: var(--warning); }
-.stb-val.siang { color: var(--gold); }
-.stb-val.malam { color: var(--sky); }
-.stb-label { margin-top: 2px; font-size: .62rem; font-weight: 600; color: var(--text-mid); }
 
 /* ══════════════════════════════════════
    RASIO KECUKUPAN SDM PER UNIT
@@ -314,7 +288,7 @@
     .jprio-item { animation: none; }
     .rk-expand, .rk-chevron, .bez-tab-indicator, .jprio-track-fill { transition: none; }
     .bez-tabs.bez-tab-hint .bez-tab-indicator { animation: none; }
-    .rk-card:not(.open):hover, .shift-item:hover, .jprio-item:hover { transform: none; }
+    .rk-card:not(.open):hover, .jprio-item:hover { transform: none; }
 }
 
 /* ── Responsif ── */
@@ -339,12 +313,5 @@
     .jprio-meta .kat-badge { display: none; }
 
     /* Shift jadi tumpuk vertikal biar tiap bagian dapat ruang penuh */
-    .shift-item { flex-direction: column; }
-    .shift-side { flex: none; width: 100%; flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 14px; }
-    .shift-name { margin-bottom: 0; }
-    .shift-detail { grid-template-columns: 1fr; padding: 10px 14px; }
-    .shift-total-bubble { flex: none; width: 100%; flex-direction: row; justify-content: center; gap: 6px; padding: 8px; }
-    .stb-val { font-size: 1rem; }
-    .stb-label { margin-top: 0; }
 }
 @media (max-width: 400px) { .uprio-chart-wrap { height: 220px; } }

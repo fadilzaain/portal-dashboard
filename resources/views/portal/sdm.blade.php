@@ -94,51 +94,8 @@
     {{-- ═══ BEZETTING SDM ═══ --}}
     <x-portal.sdm-bezetting :summary="$bezSummary" />
 
-    {{-- ═══ BOTTOM ROW: BAR CHART + SHIFT ═══ --}}
-    <div class="pc-grid-2">
-
-        <x-portal.panel title="Distribusi Pegawai Berdasarkan Status Kepegawaian" :i="13">
-            <div class="pc-panel-body">
-                <canvas id="statusBarChart" height="200"></canvas>
-            </div>
-        </x-portal.panel>
-
-        <x-portal.panel title="Shift Hari Ini" :i="14">
-            <div class="pc-panel-body">
-                <div class="shift-list">
-                    @php $shiftCls = ['PAGI' => 'pagi', 'SIANG' => 'siang', 'MALAM' => 'malam']; @endphp
-                    @foreach (['PAGI', 'SIANG', 'MALAM'] as $shift)
-                        @php
-                            $cls     = $shiftCls[$shift];
-                            $summary = $shiftSummary[$shift] ?? ['total' => 0, 'detail' => []];
-                        @endphp
-                        <div class="shift-item">
-                            <div class="shift-side {{ $cls }}">
-                                <div class="shift-name">{{ $shift }}</div>
-                            </div>
-                            <div class="shift-detail">
-                                @forelse ($summary['detail'] as $profesi => $jumlah)
-                                    <div class="shift-prof-row">
-                                        <span class="shift-prof-name">{{ $profesi }}</span>
-                                        <span class="shift-prof-val">{{ $jumlah }}</span>
-                                    </div>
-                                @empty
-                                    <div style="font-size:.68rem; color:var(--text-low); grid-column:1/-1; align-self:center;">
-                                        Detail profesi belum tersedia
-                                    </div>
-                                @endforelse
-                            </div>
-                            <div class="shift-total-bubble">
-                                <div class="stb-val {{ $cls }}">{{ number_format($summary['total']) }}</div>
-                                <div class="stb-label">Orang</div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </x-portal.panel>
-
-    </div>
+    {{-- ═══ SHIFT HARI INI ═══ --}}
+    <x-portal.sdm-shift :summary="$shiftSummary" />
 
     {{-- ═══ DETAIL RASIO KECUKUPAN SDM PER UNIT ═══ --}}
     <div class="mon-section">
@@ -215,8 +172,6 @@
     // Data yang dibutuhin sdm.js, dikumpulin di satu object biar gak nyebar di banyak tempat
     $sdmJsData = [
         'prioritasUnit' => $prioritasUnit,
-        'statusLabels'  => $statusLabels,
-        'statusValues'  => $statusValues,
         // Ketiga daftar bentuknya sama, cukup 1 kali mapping
         'bezetting'     => collect($bezSummary)->only(['kurang', 'cukup', 'lebih']),
     ];

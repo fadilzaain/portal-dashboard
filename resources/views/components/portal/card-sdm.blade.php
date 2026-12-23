@@ -1,21 +1,21 @@
 @props(['sdm', 'tahun'])
 
 @php
-    $totalSdm = $sdm['total']     ?? 0;
     $medisSdm = $sdm['medis']     ?? 0;
     $nonSdm   = $sdm['non_medis'] ?? 0;
-    $totalSdm = $totalSdm ?: ($medisSdm + $nonSdm);
+    $totalSdm = ($sdm['total'] ?? 0) ?: ($medisSdm + $nonSdm);
+    $bez      = $sdm['bezetting'] ?? null;
 
     $shiftPagi  = $sdm['shift_pagi']  ?? 0;
     $shiftSiang = $sdm['shift_siang'] ?? 0;
     $shiftMalam = $sdm['shift_malam'] ?? 0;
 
-    $pctMedis = $totalSdm > 0 ? round($medisSdm / $totalSdm * 100) : 0;
-
-    $r     = 28;
-    $circ  = round(2 * M_PI * $r, 1);
-    $dash1 = round($circ * $pctMedis / 100, 1);
-    $dash2 = round($circ - $dash1, 1);
+    // [label, jumlah jabatan, token warna]
+    $bezItem = [
+        ['Kurang',  $bez['totalKurang'] ?? 0, 'danger'],
+        ['Cukup',   $bez['totalCukup']  ?? 0, 'success'],
+        ['Surplus', $bez['totalLebih']  ?? 0, 'sky'],
+    ];
 @endphp
 
 <a href="{{ route('sdm.portal.sdm') }}" class="app-card theme-purple">
@@ -29,7 +29,7 @@
         :badge="$tahun"
     />
 
-    {{-- Baris atas: angka + donut + legend --}}
+    {{-- Total pegawai --}}
     <div class="sdm-row">
         <div>
             <div class="sdm-big-num" data-count-target="{{ $totalSdm }}">
@@ -37,45 +37,38 @@
             </div>
             <div class="sdm-orang">Orang</div>
         </div>
-
-        <div class="donut-wrap">
-            <svg viewBox="0 0 64 64" width="64" height="64">
-                <circle cx="32" cy="32" r="{{ $r }}" fill="none"
-                    stroke="var(--wash-2)" stroke-width="8"/>
-                <circle cx="32" cy="32" r="{{ $r }}" fill="none"
-                    stroke="var(--sky)" stroke-width="8"
-                    stroke-dasharray="{{ $dash1 }} {{ $dash2 }}"
-                    stroke-linecap="round"/>
-                <circle cx="32" cy="32" r="{{ $r }}" fill="none"
-                    stroke="var(--violet)" stroke-width="8"
-                    stroke-dasharray="{{ $dash2 }} {{ $dash1 }}"
-                    stroke-dashoffset="-{{ $dash1 }}"
-                    stroke-linecap="round"/>
-            </svg>
-            <div class="donut-center" data-count-target="{{ $pctMedis }}">
-                <span class="count-num">{{ $pctMedis }}</span>%
-            </div>
-        </div>
-
         <div class="sdm-legend">
             <div class="legend-row">
                 <span class="legend-dot legend-dot-sky"></span>
-                Medis
-                <span class="legend-val" data-count-target="{{ $medisSdm }}">
-                    <span class="count-num">{{ number_format($medisSdm) }}</span>
-                </span>
+                Medis <span class="legend-val">{{ number_format($medisSdm) }}</span>
             </div>
             <div class="legend-row">
                 <span class="legend-dot legend-dot-violet"></span>
-                Non Medis
-                <span class="legend-val" data-count-target="{{ $nonSdm }}">
-                    <span class="count-num">{{ number_format($nonSdm) }}</span>
-                </span>
+                Non Medis <span class="legend-val">{{ number_format($nonSdm) }}</span>
             </div>
         </div>
     </div>
 
-    {{-- Baris bawah: shift --}}
+    {{-- Bezetting: komposisi jabatan kurang / cukup / surplus --}}
+    <div class="sdm-bez">
+        <div class="sdm-bez-judul">Bezetting SDM RSUD Jombang</div>
+        @if (($bez['total'] ?? 0) > 0)
+            <div class="sdm-bez-bar">
+                @foreach ($bezItem as [$label, $jumlah, $warna])
+                    @if ($jumlah > 0)<span style="flex-grow: {{ $jumlah }}; background: var(--{{ $warna }})"></span>@endif
+                @endforeach
+            </div>
+            <div class="sdm-bez-legend">
+                @foreach ($bezItem as [$label, $jumlah, $warna])
+                    <span style="--k: var(--{{ $warna }})">{{ $label }} <b>{{ $jumlah }}</b></span>
+                @endforeach
+            </div>
+        @else
+            <div class="sdm-bez-legend">Data bezetting belum tersedia</div>
+        @endif
+    </div>
+
+    {{-- Shift hari ini --}}
     <div class="sdm-shift-grid">
         <div class="stat-box stat-box-compact">
             <div class="stat-box-label shift-pagi">Pagi</div>

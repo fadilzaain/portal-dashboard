@@ -40,6 +40,19 @@
 .bz-isi span:first-child { min-width: 62px; }
 .bz-kosong { margin: 0; padding: 32px 20px; text-align: center; font-size: .78rem; color: var(--text-mid); }
 
+/* ── Shift hari ini ── */
+.sf { display: flex; align-items: center; gap: 36px; padding: 24px 28px; }
+.sf-donut { position: relative; flex: 0 0 160px; height: 160px; display: grid; place-items: center; text-align: center; }
+.sf-cincin { position: absolute; inset: 0; border-radius: 50%; -webkit-mask: radial-gradient(closest-side, transparent 76%, #000 77%); mask: radial-gradient(closest-side, transparent 76%, #000 77%); }
+.sf-donut strong { display: block; font-size: 2rem; line-height: 1.1; color: var(--text-hi); font-variant-numeric: tabular-nums; }
+.sf-donut small { font-size: .7rem; color: var(--text-mid); }
+.sf-list { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; list-style: none; }
+.sf-list li { display: grid; gap: 4px; padding: 6px 24px; border-left: 1px solid var(--border); }
+.sf-nama { display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 600; color: var(--text-hi); }
+.sf-nama::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
+.sf-list strong { font-size: 2.2rem; line-height: 1.1; color: var(--text-hi); font-variant-numeric: tabular-nums; }
+.sf-list small { font-size: .72rem; color: var(--text-mid); }
+
 @media (max-width: 700px) {
     .kp-grid { grid-template-columns: 1fr; }
     .kp-total { border-right: 0; border-bottom: 1px solid var(--border); }
@@ -48,4 +61,8 @@
     .bz-filter { flex-wrap: wrap; }
     .bz-filter select { flex: 1; min-height: 36px; }
     .bz-table th, .bz-table td { padding-inline: 12px; }
+    .sf { flex-direction: column; gap: 20px; padding: 20px 12px; }
+    .sf-list { width: 100%; }
+    .sf-list li { padding: 4px 10px; }
+    .sf-list strong { font-size: 1.5rem; }
 }

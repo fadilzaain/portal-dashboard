@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Services\IkuService;
+use App\Services\Sdm\BezettingService;
+use App\Services\Sdm\SikawanService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
@@ -203,36 +204,27 @@ class DashboardController extends Controller
         }
     }
 
+    // Angka pegawai & shift dari SikawanService, bezetting dari BezettingService
+    // (sumber yang sama dengan halaman Portal SDM, jadi angkanya pasti sama)
     private function getSdmSummary(): array
     {
         try {
-            $apiBase  = env('API_SIKAWAN_BASE', 'http://192.168.10.8/sikawan-api/public/api/v1');
-            $response = Http::timeout(10)->get("{$apiBase}/sikawan");
-
-            if (!$response->successful()) {
-                Log::warning('Dashboard: API Sikawan tidak sukses', ['status' => $response->status()]);
-            }
-
-            $data = $response->successful() ? ($response->json('data') ?? []) : [];
+            $sikawan = app(SikawanService::class);
+            $sdm     = $sikawan->parse($sikawan->getSdmData());
+            $bez     = app(BezettingService::class);
 
             return [
-                'total'       => (int) ($data['total_pegawai'] ?? 0),
-                'medis'       => (int) ($data['total_medis'] ?? 0),
-                'non_medis'   => (int) ($data['total_non_medis'] ?? 0),
-                'shift_pagi'  => (int) ($data['total_shift_pagi'] ?? 0),
-                'shift_siang' => (int) ($data['total_shift_siang'] ?? 0),
-                'shift_malam' => (int) ($data['total_shift_malam'] ?? 0),
+                'total'       => $sdm['totalPegawai'],
+                'medis'       => $sdm['totalMedis'],
+                'non_medis'   => $sdm['totalNonMedis'],
+                'shift_pagi'  => $sdm['shiftSummary']['PAGI']['total'],
+                'shift_siang' => $sdm['shiftSummary']['SIANG']['total'],
+                'shift_malam' => $sdm['shiftSummary']['MALAM']['total'],
+                'bezetting'   => $bez->getSummary($bez->getData()),
             ];
         } catch (\Throwable $e) {
             Log::warning('Dashboard: ringkasan SDM gagal', ['error' => $e->getMessage()]);
-            return [
-                'total'       => 0,
-                'medis'       => 0,
-                'non_medis'   => 0,
-                'shift_pagi'  => 0,
-                'shift_siang' => 0,
-                'shift_malam' => 0,
-            ];
+            return [];   // card menampilkan 0
         }
     }
 

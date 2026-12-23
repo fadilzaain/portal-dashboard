@@ -3,8 +3,6 @@ import Chart from 'chart.js/auto';
 // ── Ambil data inject dari blade ────────────────
 const {
     prioritasUnit = [],
-    statusLabels  = [],
-    statusValues  = [],
     bezetting     = { kurang: [], cukup: [], lebih: [] },
 } = window.SDM_DATA ?? {};
 
@@ -169,75 +167,6 @@ if (prioUnitCanvas) {
                 evt.native.target.style.cursor = elements.length ? 'pointer' : 'default';
             }
         }
-    });
-}
-
-// ════════════════════════════════════════════════════════════════
-// BAR CHART status kepegawaian
-// ════════════════════════════════════════════════════════════════
-const statusBarCanvas = document.getElementById('statusBarChart');
-if (statusBarCanvas) {
-    new Chart(statusBarCanvas, {
-        type: 'bar',
-        data: {
-            labels: statusLabels,
-            datasets: [{
-                data: statusValues,
-                backgroundColor: 'rgba(56,189,248,0.7)',
-                borderColor: '#38bdf8',
-                borderWidth: 1,
-                borderRadius: 6,
-                borderSkipped: false,
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                x: {
-                    grid: { display: false },
-                    ticks: { color: '#94a3b8', font: { size: 11, family: 'Plus Jakarta Sans' } }
-                },
-                y: {
-                    beginAtZero: true,
-                    grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: {
-                        color: '#94a3b8',
-                        callback: v => v.toLocaleString('id-ID'),
-                        font: { size: 11, family: 'Plus Jakarta Sans' }
-                    }
-                }
-            },
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: '#0a1628',
-                    titleColor: '#e2e8f0',
-                    bodyColor: '#94a3b8',
-                    borderColor: 'rgba(56,189,248,.25)',
-                    borderWidth: 1,
-                    callbacks: { label: ctx => ` ${ctx.parsed.y.toLocaleString('id-ID')} orang` }
-                }
-            }
-        },
-        plugins: [{
-            id: 'topLabel',
-            afterDatasetsDraw(chart) {
-                const { ctx } = chart;
-                chart.data.datasets.forEach((ds, i) => {
-                    chart.getDatasetMeta(i).data.forEach((bar, idx) => {
-                        const v = ds.data[idx];
-                        if (!v) return;
-                        ctx.save();
-                        ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
-                        ctx.fillStyle = '#94a3b8';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'bottom';
-                        ctx.fillText(v.toLocaleString('id-ID'), bar.x, bar.y - 4);
-                        ctx.restore();
-                    });
-                });
-            }
-        }]
     });
 }
 

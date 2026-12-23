@@ -78,9 +78,6 @@ class SikawanService
             'totalMedis'         => $totalMedis,
             'totalNonMedis'      => $totalNonMedis,
 
-            // Chart status kepegawaian
-            'statusLabels' => ['PNS', 'P3K', 'P3K Paruh Waktu', 'CPNS', 'Kontrak', 'Tetap', 'Orientasi'],
-            'statusValues' => [$totalPns, $totalP3k, $totalP3kParuhWaktu, $totalCpns, $totalKontrak, $totalTetap, $totalOrientasi],
 
             // Shift
             'shiftSummary' => [
@@ -88,17 +85,6 @@ class SikawanService
                 'SIANG' => ['total' => $get('total_shift_siang'), 'detail' => []],
                 'MALAM' => ['total' => $get('total_shift_malam'), 'detail' => []],
             ],
-            'shiftTimes' => [
-                'PAGI'  => '07.00 – 14.00',
-                'SIANG' => '14.00 – 21.00',
-                'MALAM' => '21.00 – 07.00',
-            ],
         ];
-    }
-
-   //Hitung presentase aman dari pembagian nol
-    public function pct(int $value, int $total): float
-    {
-        return $total > 0 ? round($value / $total * 100, 2) : 0.0;
     }
 }

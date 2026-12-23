@@ -464,3 +464,12 @@ background: radial-gradient(circle, color-mix(in srgb, var(--champagne) 22%, tra
     .app-card .card-shine { display: none; }
     .progress-bar-fill::after, .kb-seg::after, .card-status-dot, .ikc-ring-fill { animation: none !important; }
 }
+
+/* ── Card SDM: bezetting ── */
+.sdm-bez { position: relative; z-index: 2; }
+.sdm-bez-judul { margin-bottom: .4rem; font-size: .72rem; font-weight: 600; color: var(--text-hi); }
+.sdm-bez-bar { display: flex; gap: 2px; height: 8px; border-radius: 99px; overflow: hidden; }
+.sdm-bez-bar span { flex-basis: 0; min-width: 3px; }
+.sdm-bez-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .8rem; margin-top: .45rem; font-size: .7rem; color: var(--text-mid); }
+.sdm-bez-legend span::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--k); }
+.sdm-bez-legend b { color: var(--text-hi); }
